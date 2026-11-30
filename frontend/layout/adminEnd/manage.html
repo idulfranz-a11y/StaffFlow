@@ -67,11 +67,39 @@
     </div>
     <div class="topbar">
       <div class="greetings">
-        <strong>Manage Accounts</strong>
+        <strong>Home</strong>
         <p>ADMIN WORKSPACE</p>
       </div>
+      <div class="right-side-section">
+        <input
+          type="search"
+          placeholder="Search Tasks Or Teams"
+          style="visibility: hidden"
+        />
+        <div class="border-ni-ambot-basta-ari-lang-sa-ni">
+          <button class="notif-btn" type="button">
+            <i data-lucide="bell-ring"></i>
+          </button>
+        </div>
+        <div class="account-section-topbar">
+          <div class="circle-sa-icon">
+            <i class="account-user" data-lucide="user"></i>
+          </div>
+          <div class="label-sa-account">
+            <p class="Employename" id="account-name-topbar">Franz Ryle Idul</p>
+            <p class="account-role" id="role-name-topbar">Manager</p>
+          </div>
+        </div>
+      </div>
     </div>
-    <main class="main-admin">
+    <main class="main-admin main-myteam">
+      <div class="manage-header">
+        <h1>Manage Accounts</h1>
+        <p>
+          View, manage, and control access to all registered accounts in your
+          workspace.
+        </p>
+      </div>
       <div class="kahon">
         <div class="upper-stuff">
           <h2 class="header-registration">People & Access</h2>
@@ -108,6 +136,7 @@
             <div class="account-row">
               <div class="account-profile">
                 <div class="account-initials"></div>
+
                 <div class="account-details">
                   <h3 class="account-name"></h3>
                 </div>
@@ -117,27 +146,42 @@
               <p class="account-status"></p>
 
               <div class="account-actions">
-                <button
-                  type="button"
-                  class="deactivate-account"
-                  id="dl-btn-dia"
-                >
-                  Delete
+                <button type="button" class="toggle-status-btn">
+                  Deactivate
                 </button>
+
+                <button type="button" class="delete-account-btn">Delete</button>
               </div>
             </div>
           </template>
         </div>
 
         <div class="pagination">
-          <button type="button" id="prev-page" disabled>Previous</button>
+          <button type="button" id="prev-page" disabled>&lt;</button>
           <span id="page-indicator">1 / 1</span>
-          <button type="button" id="next-page" disabled>Next</button>
+          <button type="button" id="next-page" disabled>&gt;</button>
         </div>
       </div>
     </main>
+
+    <dialog class="status-dialog" id="status-dialog">
+      <div class="status-dialog-content">
+        <h2 id="status-dialog-title">Deactivate account?</h2>
+
+        <p id="status-dialog-message"></p>
+
+        <div class="status-dialog-actions">
+          <button type="button" id="cancel-status">Cancel</button>
+          <button type="button" id="confirm-status">Deactivate</button>
+        </div>
+      </div>
+    </dialog>
+
     <dialog class="delete-diagram" id="delete-dialog">
-      <h1>Are you sure do want to delete this account?</h1>
+      <h1>
+        Are you sure you want to delete
+        <span id="delete-account-name"></span>?
+      </h1>
       <p>
         Deleting this account will permanently remove all of the user’s data.
       </p>
@@ -152,5 +196,7 @@
     <script src="../../js/hover.js"></script>
     <script src="../../js/logout.js"></script>
     <script src="../../js/adminFT.js"></script>
+    <script src="../../js/settings.js"></script>
+    <script src="../../js/topbar.js"></script>
   </body>
 </html>

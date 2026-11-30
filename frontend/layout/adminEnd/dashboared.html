@@ -77,7 +77,11 @@
         <p>ADMIN WORKSPACE</p>
       </div>
       <div class="right-side-section">
-        <input type="search" placeholder="Search Tasks Or Teams" />
+        <input
+          type="search"
+          placeholder="Search Tasks Or Teams"
+          style="visibility: hidden"
+        />
         <div class="border-ni-ambot-basta-ari-lang-sa-ni">
           <button class="notif-btn" type="button">
             <i data-lucide="bell-ring"></i>
@@ -88,15 +92,22 @@
             <i class="account-user" data-lucide="user"></i>
           </div>
           <div class="label-sa-account">
-            <p class="Employename">Franz Ryle Idul</p>
-            <p class="account-role">Manager</p>
+            <p class="Employename" id="account-name-topbar">
+              Stephani Butterbonia
+            </p>
+            <p class="account-role" id="role-name-topbar">Manager</p>
           </div>
         </div>
       </div>
     </div>
-    <main class="main-admin">
-      <p id="hello">Good Day Admin!</p>
-      <p id="here">Here's what's happening today</p>
+    <main class="main-admin main-myteam">
+      <div class="manage-header">
+        <h1>Welcome back!</h1>
+        <p>
+          Monitor accounts, track registrations, and manage your StaffFlow
+          workspace from one place.
+        </p>
+      </div>
       <div class="box-container">
         <div class="box" id="box1">
           <p class="tag">Total Employee</p>
@@ -143,7 +154,7 @@
           <div class="account-breakdown">
             <div class="breakdown-header">
               <span>ACCOUNT TYPE</span>
-              <span>SHARE OF 105 ACCOUNTS</span>
+              <span>SHARE OF <span id="overview-total">0</span> ACCOUNTS</span>
             </div>
 
             <div class="breakdown-row">
@@ -151,7 +162,7 @@
                 <span class="dot employees-dot"></span>
                 <span>Employees</span>
               </div>
-              <strong>90.5%</strong>
+              <strong id="employees-percentage">0%</strong>
             </div>
 
             <div class="breakdown-row">
@@ -159,7 +170,7 @@
                 <span class="dot managers-dot"></span>
                 <span>Managers</span>
               </div>
-              <strong>3.8%</strong>
+              <strong id="managers-percentage">0%</strong>
             </div>
 
             <div class="breakdown-row">
@@ -167,7 +178,7 @@
                 <span class="dot pending-dot"></span>
                 <span>Pending</span>
               </div>
-              <strong>5.7%</strong>
+              <strong id="pending-percentage">0%</strong>
             </div>
 
             <div class="breakdown-row">
@@ -175,7 +186,7 @@
                 <span class="dot inactive-dot"></span>
                 <span>Inactive</span>
               </div>
-              <strong>0%</strong>
+              <strong id="inactive-percentage">0%</strong>
             </div>
           </div>
         </div>
@@ -185,15 +196,15 @@
             Pick up right where you left off and continue working on your tasks
             without losing your progress.
           </p>
-          <div class="link-sa-scatter">
-            <div class="background">
-              <i id="basta-icon" data-lucide="user-round-pen"></i>
+          <a class="link-sa-scatter-a" href="manage.html">
+            <div class="link-sa-scatter">
+              <div class="background">
+                <i id="basta-icon" data-lucide="user-round-pen"></i>
+              </div>
+              <p id="deactive">Deactivate / Reactive Account</p>
+              <p id="current">Current Inactive Accounts</p>
             </div>
-            <a href="manage.html" id="deactive"
-              >Deactivate / Reactive Account</a
-            >
-            <p id="current">Current Inactive Accounts</p>
-          </div>
+          </a>
         </div>
       </div>
     </main>
@@ -203,5 +214,7 @@
     <script src="../../js/hover.js"></script>
     <script src="../../js/adminFT.js"></script>
     <script src="../../js/logout.js"></script>
+    <script src="../../js/settings.js"></script>
+    <script src="../../js/topbar.js"></script>
   </body>
 </html>

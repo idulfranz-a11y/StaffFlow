@@ -224,34 +224,58 @@ body {
 .account-section-topbar {
   font-family: "Inter", system-ui, sans-serif;
   display: flex;
-  justify-content: center;
+  align-items: center;
+  gap: 3px;
 
   height: 60px;
   width: 230px;
+  min-width: 0;
+  padding: 5px 12px;
+  box-sizing: border-box;
+
   background-color: white;
   border-radius: 80px;
+  overflow: hidden;
 }
+
 .circle-sa-icon {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 50px;
-  width: 50px;
+
+  height: 45px;
+  width: 45px;
+  min-width: 45px;
+
   background-color: #8fb5a4;
   border-radius: 50%;
-  margin-top: 2%;
-  margin-left: -12%;
-  margin-right: 5%;
+  flex-shrink: 0;
+  margin: 0;
 }
+
 .account-section-topbar svg {
   width: 30px;
   height: 30px;
 }
+
+.label-sa-account {
+  flex: 1;
+  min-width: 0;
+
+  position: relative;
+}
+
+.Employename {
+  margin: 0 0 15px;
+}
+
 .account-role {
-  margin-top: -20%;
+  white-space: nowrap;
+  margin: 0;
+  position: static;
 }
 .Employename {
-  margin-top: 9%;
+  margin-bottom: 3%;
 }
 .notif-btn {
   height: 60px;
@@ -268,4 +292,30 @@ body {
 main {
   grid-area: main;
   background-color: #d8e2da;
+}
+
+.account-section-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.circle-sa-icon {
+  flex-shrink: 0;
+}
+
+.label-sa-account {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.Employename {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-role {
+  white-space: nowrap;
 }

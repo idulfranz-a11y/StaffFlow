@@ -39,7 +39,6 @@ const login = (req, res) => {
 
     const user = results[0];
 
-    // Check account status before allowing login.
     if (user.status !== "active") {
       return res.status(403).json({
         message: "Your account is pending approval or inactive.",
@@ -58,13 +57,11 @@ const login = (req, res) => {
         });
       }
 
-      // Create employee/manager session
       req.session.user = {
         id: user.id,
         role: user.role,
       };
 
-      // Save session before sending login response
       req.session.save((sessionError) => {
         if (sessionError) {
           console.error("Session save failed:", sessionError.message);
@@ -163,7 +160,7 @@ const register = async (req, res) => {
           passwordHash,
           role,
         ],
-        (insertError, result) => {
+        (insertError) => {
           if (insertError) {
             console.error("Registration insert failed:", insertError.message);
 
@@ -193,4 +190,49 @@ const register = async (req, res) => {
   });
 };
 
-module.exports = { login, register };
+// GET LOGGED-IN USER PROFILE
+const getProfile = (req, res) => {
+  if (!req.session.user) {
+    return res.status(401).json({
+      message: "Please log in first.",
+    });
+  }
+
+  const userId = req.session.user.id;
+
+  const sql = `
+    SELECT first_name, last_name, id_number, role
+    FROM users
+    WHERE id = ?
+    LIMIT 1
+  `;
+
+  db.query(sql, [userId], (error, results) => {
+    if (error) {
+      console.error("Profile query failed:", error.message);
+
+      return res.status(500).json({
+        message: "Unable to retrieve profile.",
+      });
+    }
+
+    if (results.length === 0) {
+      return res.status(404).json({
+        message: "User account not found.",
+      });
+    }
+
+    const user = results[0];
+
+    return res.status(200).json({
+      user: {
+        first_name: user.first_name,
+        last_name: user.last_name,
+        id_number: user.id_number,
+        role: user.role,
+      },
+    });
+  });
+};
+
+module.exports = { login, register, getProfile };

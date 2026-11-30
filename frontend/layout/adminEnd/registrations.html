@@ -67,11 +67,39 @@
     </div>
     <div class="topbar">
       <div class="greetings">
-        <strong>Resgistrations</strong>
+        <strong>Home</strong>
         <p>ADMIN WORKSPACE</p>
       </div>
+      <div class="right-side-section">
+        <input
+          type="search"
+          placeholder="Search Tasks Or Teams"
+          style="visibility: hidden"
+        />
+        <div class="border-ni-ambot-basta-ari-lang-sa-ni">
+          <button class="notif-btn" type="button">
+            <i data-lucide="bell-ring"></i>
+          </button>
+        </div>
+        <div class="account-section-topbar">
+          <div class="circle-sa-icon">
+            <i class="account-user" data-lucide="user"></i>
+          </div>
+          <div class="label-sa-account">
+            <p class="Employename" id="account-name-topbar">Franz Ryle Idul</p>
+            <p class="account-role" id="role-name-topbar">Manager</p>
+          </div>
+        </div>
+      </div>
     </div>
-    <main class="main-admin">
+    <main class="main-admin main-myteam">
+      <div class="manage-header">
+        <h1>Registration</h1>
+        <p>
+          Review new account requests, approve registrations, and monitor
+          account activity to keep your workspace organized.
+        </p>
+      </div>
       <div class="kahon-2">
         <div class="upper-stuff">
           <h2 class="header-registration">Registration Requests</h2>
@@ -118,5 +146,7 @@
     <script src="../../js/hover.js"></script>
     <script src="../../js/logout.js"></script>
     <script src="../../js/register.js"></script>
+    <script src="../../js/settings.js"></script>
+    <script src="../../js/topbar.js"></script>
   </body>
 </html>

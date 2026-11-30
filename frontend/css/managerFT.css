@@ -199,7 +199,7 @@ main {
   transition: transform 0.15s ease;
 }
 .generate-input button:hover {
-  background-color: #0c9469;
+  background-color: #04593e;
 }
 .generate-input button:active {
   transform: scale(0.94);
@@ -1620,4 +1620,211 @@ main {
 }
 #light-btn {
   margin-bottom: 5%;
+}
+.profile-information {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  margin: 10% 5%;
+}
+
+.profile-field {
+  padding: 18px;
+  background-color: #edf4ee;
+  border: 1px solid #d5e2d8;
+  border-radius: 10px;
+}
+
+.profile-field label {
+  display: block;
+  color: #64746a;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.profile-field p {
+  color: #183e36;
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+}
+/* =================================
+   STAFFFLOW THEME BACKGROUND
+================================= */
+
+/* =================================
+   STAFFFLOW MANAGER THEME
+================================= */
+
+body.light-mode .main-myteam {
+  background:
+    linear-gradient(rgba(242, 246, 243, 0.55), rgba(242, 246, 243, 0.55)),
+    url("../image/tungtungtungoffice.jpg") center / cover no-repeat;
+}
+
+body.dark-mode .main-myteam {
+  background:
+    linear-gradient(rgba(18, 58, 46, 0.62), rgba(18, 58, 46, 0.62)),
+    url("../image/picturesaoffice.jpg") center / cover no-repeat;
+}
+
+/* =================================
+   SETTINGS THEME BUTTONS
+================================= */
+
+.theme-choices {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.theme-choices button {
+  display: inline-block;
+  min-width: 90px;
+  padding: 10px 20px;
+
+  background-color: #183e36;
+  color: #ffffff;
+
+  border: 1px solid #183e36;
+  border-radius: 8px;
+
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.theme-choices button:hover {
+  background-color: #a8c3ad;
+  color: #183e36;
+  transform: translateY(-2px);
+}
+
+.theme-choices button:active {
+  transform: scale(0.97);
+}
+
+/* =================================
+   SECURITY - CHANGE PASSWORD
+================================= */
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+  width: 100%;
+  margin-left: 5%;
+}
+
+.password-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-left: 4%;
+}
+
+.password-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #183e36;
+}
+
+.password-field input {
+  width: 80%;
+  padding: 11px 12px;
+  box-sizing: border-box;
+
+  border: 1px solid #a8c3ad;
+  border-radius: 7px;
+
+  background-color: #ffffff;
+  color: #183e36;
+
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.password-field input:focus {
+  border-color: #183e36;
+  box-shadow: 0 0 0 2px rgba(24, 62, 54, 0.12);
+}
+
+.password-field input::placeholder {
+  color: #999999;
+}
+
+#change-password-btn {
+  margin-left: 5%;
+  width: 80%;
+  padding: 11px;
+  box-sizing: border-box;
+
+  background-color: #183e36;
+  color: #ffffff;
+
+  border: none;
+  border-radius: 7px;
+
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#change-password-btn:hover {
+  background-color: rgb(10, 126, 78);
+  color: #ffffff;
+}
+
+#password-message {
+  font-size: 13px;
+  margin: 0;
+}
+
+/* =================================
+   SECURITY BOX OVERFLOW CONTROL
+================================= */
+
+.preference-box {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.password-form {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 5px 5px;
+}
+
+.password-field {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.password-field input {
+  width: 80%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#change-password-btn {
+  width: 80%;
+  max-width: 100%;
+  box-sizing: border-box;
 }

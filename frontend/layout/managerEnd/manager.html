@@ -148,16 +148,64 @@
               </p>
             </div>
 
-            <a class="recent-team-details" href="#"
-              >View details <i data-lucide="move-right"></i>
-            </a>
+            <button type="button" class="recent-team-details">
+              View details <i data-lucide="move-right"></i>
+            </button>
           </li>
         </template>
       </div>
     </main>
+    <!-- Team Details Dialog -->
+    <dialog id="team-details-dialog">
+      <div class="team-details-container">
+        <div class="team-details-header">
+          <h2>Team Details</h2>
+
+          <button type="button" id="close-team-details">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <!-- Employees Section -->
+        <section class="team-employees-section">
+          <h3>Employees</h3>
+
+          <ul id="team-employees-list"></ul>
+
+          <template id="team-employee-template">
+            <li class="team-employee-item">
+              <span class="team-employee-name"></span>
+            </li>
+          </template>
+        </section>
+
+        <!-- Tasks Section -->
+        <!-- Tasks Section -->
+        <section class="team-tasks-section">
+          <h3>Tasks</h3>
+
+          <div id="team-tasks-list"></div>
+
+          <template id="team-task-template">
+            <div class="team-task-card">
+              <h4 class="team-task-title"></h4>
+              <p class="team-task-description"></p>
+
+              <p class="team-task-deadline">Deadline: <span></span></p>
+
+              <div class="team-task-assignees">
+                <strong>Assigned employees:</strong>
+                <ul class="team-task-assignee-list"></ul>
+              </div>
+            </div>
+          </template>
+        </section>
+      </div>
+    </dialog>
     <script>
       lucide.createIcons();
     </script>
+    <script src="../../js/recentTeam.js" defer></script>
     <script src="../../js/hover.js"></script>
     <script src="../../js/manager.js"></script>
     <script src="../../js/logout.js"></script>

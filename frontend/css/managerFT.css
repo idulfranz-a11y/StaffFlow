@@ -1828,3 +1828,183 @@ body.dark-mode .main-myteam {
   max-width: 100%;
   box-sizing: border-box;
 }
+
+/* ==========================================
+   TEAM DETAILS DIALOG
+========================================== */
+
+#team-details-dialog {
+  width: min(850px, 90%);
+  max-width: 850px;
+  max-height: 85vh;
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  background: #edf4ee;
+  color: #183e36;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+#team-details-dialog::backdrop {
+  background: rgba(12, 30, 25, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.team-details-container {
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 30px;
+}
+
+/* Header */
+
+.team-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #d0ded2;
+}
+
+.team-details-header h2 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 700;
+  color: #183e36;
+}
+
+#close-team-details {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 9px;
+  background: #d8e2da;
+  color: #183e36;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#close-team-details:hover {
+  background: #183e36;
+  color: white;
+}
+
+/* Section Layout */
+
+.team-employees-section,
+.team-tasks-section {
+  margin-top: 25px;
+}
+
+.team-employees-section h3,
+.team-tasks-section h3 {
+  margin: 0 0 15px;
+  font-size: 19px;
+  color: #183e36;
+}
+
+/* Employee List */
+
+#team-employees-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.team-employee-item {
+  padding: 14px 16px;
+  border: 1px solid #d0ded2;
+  border-radius: 10px;
+  background: white;
+  color: #294b40;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Task List */
+
+#team-tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.team-task-card {
+  padding: 20px;
+  border: 1px solid #d0ded2;
+  border-radius: 12px;
+  background: white;
+}
+
+.team-task-title {
+  margin: 0 0 10px;
+  font-size: 17px;
+  color: #183e36;
+}
+
+.team-task-description {
+  margin: 0 0 15px;
+  color: #65796e;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.team-task-deadline {
+  margin: 0 0 15px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #416a53;
+}
+
+.team-task-assignees {
+  padding-top: 12px;
+  border-top: 1px solid #e3ebe4;
+  font-size: 13px;
+  color: #294b40;
+}
+
+.team-task-assignee-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+}
+
+.team-task-assignee-list li {
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #edf4ee;
+  color: #315b43;
+  font-size: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  #team-details-dialog {
+    width: 94%;
+    max-height: 90vh;
+  }
+
+  .team-details-container {
+    padding: 20px;
+  }
+
+  #team-employees-list {
+    grid-template-columns: 1fr;
+  }
+
+  .team-details-header h2 {
+    font-size: 21px;
+  }
+}

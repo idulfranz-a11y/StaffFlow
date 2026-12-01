@@ -25,6 +25,16 @@ if (teamList) {
   const copyModal = document.getElementById("copy-modal");
   const okayCopyBtn = document.getElementById("okay-copy");
 
+  // ---------- Recent Teams Elements ----------
+  // ---------- Recent Teams Elements ----------
+  const recentTeamList = document.getElementById("recent-team-list");
+  const recentTeamTemplate = document.getElementById("recent-team-template");
+
+  // ---------- TEMPORARY DEBUGGING ----------
+  console.log("Team List:", teamList);
+  console.log("Recent Team List:", recentTeamList);
+  console.log("Recent Team Template:", recentTeamTemplate);
+
   // ---------- Settings ----------
   const teamsPerPage = 3;
   let currentPage = 1;
@@ -156,11 +166,53 @@ if (teamList) {
 
     updatePagination();
 
+    renderRecentTeams();
     if (window.lucide) {
       lucide.createIcons();
     }
   }
 
+  // ============================================
+  // Render Recent Teams
+  // ============================================
+
+  function renderRecentTeams() {
+    if (!recentTeamList || !recentTeamTemplate) return;
+
+    recentTeamList.innerHTML = "";
+
+    // Get the latest 3 teams
+    const recentTeams = teams.slice(0, 3);
+
+    if (recentTeams.length === 0) {
+      const empty = document.createElement("li");
+
+      empty.textContent = "No recent teams available.";
+      empty.className = "recent-team-empty";
+
+      recentTeamList.appendChild(empty);
+      return;
+    }
+
+    recentTeams.forEach((team) => {
+      const card = recentTeamTemplate.content.cloneNode(true);
+
+      card.querySelector(".recent-team-name").textContent = team.name;
+      card.querySelector(".recent-team-code").textContent = team.code;
+
+      card.querySelector(".recent-team-members").textContent =
+        team.members + (team.members === 1 ? " member" : " members");
+
+      card.querySelector(".recent-team-details").href =
+        "team-details.html?id=" + team.id;
+
+      recentTeamList.appendChild(card);
+    });
+
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  }
   // ============================================
   // Create a Team in MySQL
   // ============================================

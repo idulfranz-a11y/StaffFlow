@@ -360,12 +360,143 @@ const getMyTeam = (req, res) => {
 };
 
 // ============================================
+// Get Team Details (Manager)
+// ============================================
+
+const getTeamDetails = (req, res) => {
+  // 1. Verify manager session
+  if (!req.session.user || req.session.user.role !== "manager") {
+    return res.status(403).json({
+      message: "Only managers can view team details.",
+    });
+  }
+
+  const managerID = req.session.user.id;
+  const teamID = Number(req.params.teamId);
+
+  if (!Number.isSafeInteger(teamID) || teamID <= 0) {
+    return res.status(400).json({
+      message: "Invalid team ID.",
+    });
+  }
+
+  // 2. Verify that this team belongs to the manager
+  const checkTeam = `
+    SELECT id
+    FROM teams
+    WHERE id = ? AND manager_id = ?
+    LIMIT 1
+  `;
+
+  db.query(checkTeam, [teamID, managerID], (error, teams) => {
+    if (error) {
+      console.error("Team verification failed:", error.message);
+
+      return res.status(500).json({
+        message: "Unable to verify team.",
+      });
+    }
+
+    if (teams.length === 0) {
+      return res.status(404).json({
+        message: "Team not found or access denied.",
+      });
+    }
+
+    // 3. Retrieve employees belonging to this team
+    const getEmployees = `
+      SELECT
+        u.id,
+        u.first_name,
+        u.last_name
+      FROM team_members tm
+      JOIN users u ON tm.user_id = u.id
+      WHERE tm.team_id = ?
+      ORDER BY u.first_name ASC
+    `;
+
+    db.query(getEmployees, [teamID], (error, employees) => {
+      if (error) {
+        console.error("Employee retrieval failed:", error.message);
+
+        return res.status(500).json({
+          message: "Unable to retrieve team employees.",
+        });
+      }
+
+      // 4. Retrieve tasks and their assigned employees
+      const getTasks = `
+        SELECT
+          t.id,
+          t.task_id,
+          t.title,
+          t.description,
+          t.deadline,
+          u.id AS employee_id,
+          u.first_name,
+          u.last_name
+        FROM tasks t
+        LEFT JOIN task_assignments ta
+          ON ta.task_record_id = t.id
+        LEFT JOIN users u
+          ON u.id = ta.user_id
+        WHERE t.team_id = ?
+        ORDER BY t.deadline ASC, t.id DESC
+      `;
+
+      db.query(getTasks, [teamID], (error, results) => {
+        if (error) {
+          console.error("Task retrieval failed:", error.message);
+
+          return res.status(500).json({
+            message: "Unable to retrieve team tasks.",
+          });
+        }
+
+        // 5. Group assigned employees under their tasks
+        const taskMap = new Map();
+
+        results.forEach((row) => {
+          if (!taskMap.has(row.id)) {
+            taskMap.set(row.id, {
+              id: row.id,
+              task_id: row.task_id,
+              title: row.title,
+              description: row.description,
+              deadline: row.deadline,
+              assigned_employees: [],
+            });
+          }
+
+          if (row.employee_id !== null) {
+            taskMap.get(row.id).assigned_employees.push({
+              id: row.employee_id,
+              name: `${row.first_name} ${row.last_name}`,
+            });
+          }
+        });
+
+        // 6. Send team details to the frontend
+        return res.status(200).json({
+          message: "Team details retrieved successfully.",
+          employees: employees.map((employee) => ({
+            id: employee.id,
+            name: `${employee.first_name} ${employee.last_name}`,
+          })),
+          tasks: Array.from(taskMap.values()),
+        });
+      });
+    });
+  });
+};
+// ============================================
 // Export Controller Functions
 // ============================================
 
 module.exports = {
   getTeams,
   getTeamMembers,
+  getTeamDetails,
   createTeam,
   joinTeam,
   getMyTeam,

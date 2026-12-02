@@ -257,9 +257,7 @@ body {
 }
 
 #legitNaSignUp {
-  position: fixed;
-  left: 55%;
-  bottom: 235px;
+  margin-left: 5%;
   width: 250px;
   height: 45px;
 
@@ -426,4 +424,563 @@ body {
 .select-role-border label {
   position: absolute;
   top: -25px;
+}
+
+/* =========================================
+   LOGIN ERROR MODAL
+========================================= */
+
+.login-error-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: rgba(15, 30, 25, 0.65);
+  backdrop-filter: blur(4px);
+
+  z-index: 9999;
+  animation: fadeIn 0.25s ease;
+}
+
+.login-error-overlay[hidden] {
+  display: none;
+}
+
+/* MODAL CONTAINER */
+.login-error-dialog {
+  width: 380px;
+  max-width: 90%;
+  padding: 35px 30px;
+
+  background: #edf4ee;
+  border: 1px solid #d3e2d5;
+  border-radius: 18px;
+
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+
+  animation: modalPop 0.3s ease;
+}
+
+/* ERROR ICON */
+.error-icon {
+  width: 75px;
+  height: 75px;
+
+  margin: 0 auto 18px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: #f8e2de;
+  color: #b94c3c;
+
+  border-radius: 50%;
+}
+
+.error-icon i {
+  width: 35px;
+  height: 35px;
+  stroke-width: 2;
+}
+
+/* TITLE */
+.login-error-dialog h2 {
+  color: #183e36;
+  font-size: 23px;
+  font-weight: 700;
+
+  margin: 0 0 12px;
+}
+
+/* MESSAGE */
+.login-error-dialog p {
+  color: #52645a;
+  font-size: 13px;
+  line-height: 1.7;
+
+  margin: 0 0 25px;
+}
+
+/* TRY AGAIN BUTTON */
+.login-error-dialog button {
+  width: 100%;
+  padding: 13px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: #183e36;
+  color: white;
+
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.login-error-dialog button:hover {
+  background: #28594d;
+  transform: translateY(-2px);
+}
+
+.login-error-dialog button:active {
+  transform: scale(0.98);
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE DESIGN
+========================================= */
+
+@media screen and (max-width: 600px) {
+  body {
+    min-height: 100vh;
+    height: auto;
+    padding: 20px 0;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    align-items: center;
+  }
+
+  .bord {
+    width: 90%;
+    max-width: 420px;
+    height: auto;
+    min-height: 620px;
+    margin: auto;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  /* GREEN BACKGROUND PANEL */
+  .signup-border {
+    display: none;
+  }
+
+  /* LOGIN SECTION */
+  .leftside {
+    width: 100%;
+    padding-top: 30px;
+    box-sizing: border-box;
+  }
+
+  #icon {
+    position: relative;
+    display: block;
+    width: 85px;
+    top: auto;
+    left: auto;
+    margin: 0 auto;
+  }
+
+  .header {
+    position: static;
+    text-align: center;
+    font-size: 27px;
+    margin: 20px 0 5px;
+  }
+
+  .semi-header {
+    position: static;
+    text-align: center;
+    font-size: 14px;
+    margin: 8px 0 25px;
+    letter-spacing: 0;
+  }
+
+  .idNumer,
+  .password {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 85%;
+    margin: 18px auto;
+  }
+
+  .input {
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+  }
+
+  .idNumer svg,
+  #lock {
+    top: 31px;
+  }
+
+  #eye-icon {
+    left: auto;
+    right: 5px;
+    top: 32px;
+  }
+
+  #signin {
+    position: relative;
+    display: block;
+    left: auto;
+    bottom: auto;
+    width: 85%;
+    height: 45px;
+    margin: 30px auto;
+  }
+
+  /* SIGN IN / SIGN UP SWITCH */
+  #clickSignIn,
+  #clickSignUP {
+    display: none;
+  }
+
+  .greetings,
+  #description {
+    position: static;
+    text-align: center;
+    margin: 15px auto;
+    padding: 0 15px;
+    font-size: 16px;
+  }
+
+  /* SIGNUP SECTION */
+  .rightside {
+    width: 100%;
+    height: auto;
+    padding: 25px 20px 35px;
+    box-sizing: border-box;
+    visibility: visible !important;
+  }
+
+  .inputs {
+    width: 100%;
+  }
+
+  .header-rightside,
+  #left-description {
+    display: none;
+  }
+
+  #fillup {
+    position: static;
+    text-align: center;
+    font-size: 25px;
+    color: #183e36;
+    margin: 0 0 8px;
+  }
+
+  #paragrapht-na-gamay {
+    position: static;
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 35px;
+    color: #52645a;
+  }
+
+  .name-section {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    width: 100%;
+    margin-bottom: 30px;
+  }
+
+  .firstname-section,
+  .lastname-section {
+    width: 100%;
+  }
+
+  .name-section input {
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+  }
+
+  .name-section label {
+    position: static;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .threeinputs {
+    position: static;
+    width: 100%;
+    gap: 30px;
+  }
+
+  .threeinputs input {
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+  }
+
+  #selec-role {
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+  }
+
+  .accountnumber-section label,
+  .select-role-border label {
+    position: static;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .password-section label {
+    display: block;
+    margin: 0 0 6px;
+  }
+
+  .password-section svg,
+  .accountnumber-section svg,
+  .select-role-border svg {
+    top: 30px;
+  }
+
+  #legitNaSignUp {
+    position: static;
+    display: block;
+    width: 100%;
+    height: 45px;
+    margin-top: 10px;
+    z-index: 10;
+  }
+
+  /* ERROR MODALS */
+  .login-error-dialog {
+    width: 85%;
+    padding: 28px 20px;
+    box-sizing: border-box;
+  }
+}
+
+/* SMALL PHONES */
+@media screen and (max-width: 380px) {
+  .bord {
+    width: 94%;
+  }
+
+  .header {
+    font-size: 24px;
+  }
+
+  .semi-header {
+    font-size: 12px;
+  }
+
+  #fillup {
+    font-size: 22px;
+  }
+}
+
+/* dekstop*/
+
+/* =========================================
+   FLUID DESKTOP / TABLET POSITIONING
+========================================= */
+
+@media screen and (min-width: 601px) and (max-width: 1100px) {
+  .bord {
+    width: 90vw;
+    height: clamp(400px, 61.36vw, 540px);
+  }
+
+  /* =====================================
+     LOGIN SIDE
+  ===================================== */
+
+  #icon {
+    width: clamp(75px, 10vw, 120px);
+    left: clamp(10%, 18vw, 18%);
+    top: clamp(-9%, -5vw, -5%);
+  }
+
+  .header {
+    font-size: clamp(22px, 3vw, 33px);
+    top: clamp(65px, 9.1vw, 100px);
+    left: clamp(7%, 12vw, 12%);
+  }
+
+  .semi-header {
+    font-size: clamp(13px, 1.8vw, 20px);
+    top: clamp(50px, 7.3vw, 80px);
+    left: clamp(4%, 7vw, 7%);
+  }
+
+  .idNumer {
+    top: clamp(65px, 8.7vw, 96px);
+    left: clamp(2%, 4vw, 4%);
+  }
+
+  .password {
+    top: clamp(75px, 10.4vw, 115px);
+    left: clamp(2%, 4vw, 4%);
+  }
+
+  .input {
+    width: clamp(190px, 40%, 350px);
+    height: clamp(30px, 3.5vw, 35px);
+    font-size: clamp(12px, 1.3vw, 16px);
+  }
+
+  .idNumer label,
+  .password label {
+    font-size: clamp(12px, 1.5vw, 16px);
+  }
+
+  .idNumer svg,
+  #lock {
+    width: clamp(18px, 2.2vw, 24px);
+    height: clamp(18px, 2.2vw, 24px);
+  }
+
+  #signin {
+    left: clamp(-12%, -10vw, -5%);
+    bottom: clamp(-25%, -20vw, -10%);
+    width: clamp(160px, 25vw, 270px);
+    height: clamp(38px, 4.5vw, 45px);
+  }
+
+  #eye-icon {
+    width: clamp(28px, 3.5vw, 40px);
+    left: auto;
+    right: 5%;
+  }
+
+  .forgot {
+    left: clamp(-17%, -12vw, -5%);
+  }
+
+  /* =====================================
+     GREEN PANEL / WELCOME SIDE
+  ===================================== */
+
+  .signup-border {
+    width: 56.8%;
+    height: 100%;
+  }
+
+  .greetings {
+    font-size: clamp(23px, 3.2vw, 35px);
+    top: clamp(-140px, -12.7vw, -75px);
+    left: clamp(50%, 53vw, 53%);
+  }
+
+  #description {
+    font-size: clamp(11px, 1.3vw, 16px);
+    left: clamp(53%, 56vw, 56%);
+    bottom: clamp(75px, 10vw, 110px);
+  }
+
+  #clickSignUP,
+  #clickSignIn {
+    width: clamp(130px, 18vw, 200px);
+    height: clamp(36px, 4vw, 45px);
+    font-size: clamp(13px, 1.5vw, 18px);
+  }
+
+  #clickSignUP {
+    top: clamp(-100px, -9vw, -55px);
+    left: clamp(60%, 65vw, 65%);
+  }
+
+  #clickSignIn {
+    top: clamp(35px, 4.8vw, 53px);
+    left: clamp(10%, 13vw, 13%);
+  }
+
+  /* =====================================
+     SIGNUP SIDE
+  ===================================== */
+
+  .header-rightside {
+    font-size: clamp(20px, 2.7vw, 30px);
+    top: clamp(-300px, -27.3vw, -180px);
+    left: clamp(3%, 4vw, 4%);
+  }
+
+  #left-description {
+    font-size: clamp(12px, 1.6vw, 18px);
+    top: clamp(-260px, -23.6vw, -155px);
+    left: clamp(8%, 12vw, 12%);
+  }
+
+  #fillup {
+    font-size: clamp(20px, 2.5vw, 30px);
+    left: clamp(55%, 58vw, 58%);
+    top: clamp(15px, 1.8vw, 20px);
+  }
+
+  #paragrapht-na-gamay {
+    left: clamp(60%, 63vw, 63%);
+    top: clamp(45px, 5.8vw, 64px);
+  }
+
+  .name-section {
+    left: clamp(52%, 54.5vw, 480px);
+    bottom: clamp(20rem, 33vw, 29rem);
+    gap: clamp(5px, 1.3vw, 15px);
+  }
+
+  .name-section input {
+    width: clamp(95px, 18.2vw, 160px);
+    height: clamp(28px, 3vw, 32px);
+    box-sizing: border-box;
+  }
+
+  .threeinputs {
+    left: clamp(52%, 54.5vw, 480px);
+    bottom: clamp(19rem, 30.7vw, 27rem);
+    gap: clamp(20px, 2.7vw, 30px);
+  }
+
+  .threeinputs input {
+    width: clamp(190px, 38.6vw, 340px);
+    height: clamp(28px, 3vw, 32px);
+    box-sizing: border-box;
+  }
+
+  #selec-role {
+    width: clamp(210px, 42.6vw, 375px);
+    height: clamp(30px, 3.5vw, 35px);
+  }
+
+  #legitNaSignUp {
+    position: absolute;
+    left: clamp(52%, 55vw, 55%);
+    bottom: clamp(160px, 21.4vw, 235px);
+    width: clamp(150px, 28.5vw, 250px);
+    height: clamp(38px, 4.5vw, 45px);
+    font-size: clamp(12px, 1.5vw, 16px);
+  }
 }

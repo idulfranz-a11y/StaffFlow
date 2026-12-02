@@ -39,11 +39,7 @@
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.35);
 }
 
-/*registration and manage box*/
-
 main {
-  display: flex;
-
   background:
     linear-gradient(rgba(18, 58, 46, 0.62), rgba(18, 58, 46, 0.62)),
     url("../image/picturesaoffice.jpg");
@@ -52,6 +48,9 @@ main {
   background-position: center;
   background-size: cover;
   gap: 10%;
+}
+#teamsiya {
+  display: flex;
 }
 .box-join-team {
   margin-top: 8%;
@@ -64,7 +63,6 @@ main {
 }
 .box-team {
   margin-top: 5%;
-  margin-left: -5%;
   height: 42rem;
   width: 40%;
   background-color: white;
@@ -291,41 +289,14 @@ main {
   border: 1px solid #dce5df;
   font-size: 12px;
 }
-.mainheader {
-  margin-left: 3%;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  font-family: "Inter", system-ui, sans-serif;
-}
-.user-name-header {
-  margin-top: -15%;
-  display: flex;
-  gap: 5px;
-}
-.workplace {
-  font-size: 25px;
 
-  color: #bfe6d2;
-  font-weight: 700;
-}
-.user-name-header h2 {
-  color: white;
-  font-size: 40px;
-}
-#here {
-  margin-left: 1%;
-  margin-top: -6%;
-  color: white;
-  font-size: 23px;
-}
 .mainbox {
   display: flex;
   flex-direction: row;
-  margin-top: 4.5rem;
+
   gap: 20px;
-  margin-left: -35%;
-  margin-top: -17%;
+  margin-left: 4%;
+  margin-top: -20%;
 }
 .boxes {
   display: flex;
@@ -1235,4 +1206,101 @@ body.dark-mode .main-myteam {
   width: 80%;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+/* ============================================
+   EMPLOYEE DASHBOARD - RECENT TASKS
+============================================ */
+.largbox-saubos {
+  margin-top: 3%;
+  margin-left: 5%;
+  height: 25rem;
+  width: 90%;
+  background-color: white;
+  border-radius: 20px;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.upcoming-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e1e9e4;
+}
+
+.upcoming-header h2 {
+  color: #183e36;
+  margin: 15px;
+  font-size: 23px;
+}
+
+.upcoming-header p {
+  color: #84948a;
+  margin-top: 7px;
+}
+
+.upcoming-header svg {
+  width: 30px;
+  height: 30px;
+  color: #2d5e4e;
+}
+
+.upcoming-task-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.upcoming-task {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 10px;
+  border-bottom: 1px solid #edf0ed;
+}
+
+.upcoming-task-info h3 {
+  color: #183e36;
+  font-size: 16px;
+  margin: 0;
+}
+
+.upcoming-task-info p {
+  color: #84948a;
+  font-size: 13px;
+  margin: 7px 0 0;
+}
+
+.upcoming-priority {
+  padding: 6px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.upcoming-priority.high {
+  background: #fde8e7;
+  color: #b42318;
+}
+
+.upcoming-priority.medium {
+  background: #fff2d6;
+  color: #9a6700;
+}
+
+.upcoming-priority.low {
+  background: #e6f2e9;
+  color: #287344;
+}
+
+.upcoming-view-all {
+  display: block;
+  text-align: center;
+  margin-top: 18px;
+  color: #0b7a54;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.upcoming-view-all:hover {
+  text-decoration: underline;
 }

@@ -26,7 +26,6 @@ if (teamList) {
   const okayCopyBtn = document.getElementById("okay-copy");
 
   // ---------- Recent Teams Elements ----------
-  // ---------- Recent Teams Elements ----------
   const recentTeamList = document.getElementById("recent-team-list");
   const recentTeamTemplate = document.getElementById("recent-team-template");
 
@@ -167,6 +166,7 @@ if (teamList) {
     updatePagination();
 
     renderRecentTeams();
+
     if (window.lucide) {
       lucide.createIcons();
     }
@@ -213,6 +213,7 @@ if (teamList) {
       lucide.createIcons();
     }
   }
+
   // ============================================
   // Create a Team in MySQL
   // ============================================
@@ -243,6 +244,7 @@ if (teamList) {
           team_name: name,
         }),
       });
+
       const responseText = await response.text();
 
       console.log("API Status:", response.status);
@@ -403,4 +405,45 @@ if (teamList) {
   // ============================================
 
   loadTeams();
+}
+
+// ============================================
+// Manager Dashboard - Task Statistics
+// ============================================
+
+const totalTaskValue = document.querySelector("#boxes1 .task-value");
+const completedTaskValue = document.querySelector("#boxes2 .task-value");
+const pendingTaskValue = document.querySelector("#boxes3 .task-value");
+const overdueTaskValue = document.querySelector("#boxes4 .task-value");
+
+async function loadTaskStatistics() {
+  try {
+    const response = await fetch("/api/tasks/statistics");
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to load task statistics.");
+    }
+
+    const stats = data.statistics;
+
+    totalTaskValue.textContent = stats.totalTasks;
+    completedTaskValue.textContent = stats.completedTasks;
+    pendingTaskValue.textContent = stats.pendingTasks;
+    overdueTaskValue.textContent = stats.overdueTasks;
+
+    console.log("Dashboard statistics loaded:", stats);
+  } catch (error) {
+    console.error("Loading dashboard statistics failed:", error);
+  }
+}
+
+// Only run on the Home dashboard
+if (
+  totalTaskValue &&
+  completedTaskValue &&
+  pendingTaskValue &&
+  overdueTaskValue
+) {
+  loadTaskStatistics();
 }

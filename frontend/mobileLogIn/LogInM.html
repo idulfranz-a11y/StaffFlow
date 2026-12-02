@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="../css/LoginM.css" />
+
+    <title>StaffFlow - Login</title>
+    <link rel="icon" href="image/icon.png" />
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+
+  <body>
+    <div class="bord">
+      <!-- LOGIN SECTION -->
+      <div class="leftside">
+        <h1 class="header">Welcome back!</h1>
+
+        <p class="semi-header">Sign in to your StaffFlow workspace.</p>
+
+        <!-- ACCOUNT ID -->
+        <div class="idNumer">
+          <label>Account ID</label>
+
+          <input
+            placeholder="Employee's ID"
+            id="idNumber"
+            type="text"
+            class="input"
+          />
+
+          <i data-lucide="user"></i>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="password">
+          <label>Password</label>
+
+          <input id="password" type="password" class="input" />
+
+          <i id="lock" data-lucide="lock"></i>
+
+          <button id="eye-icon" type="button">
+            <i data-lucide="eye"></i>
+          </button>
+        </div>
+
+        <p id="loginMessage" role="status"></p>
+      </div>
+
+      <!-- SIGN IN BUTTON -->
+      <button type="button" id="signin">Sign In</button>
+
+      <!-- GREEN DECORATIVE PANEL -->
+      <div class="signup-border"></div>
+
+      <!-- WELCOME MESSAGE -->
+      <h1 id="readytomanage" style="color: aliceblue" class="greetings">
+        Ready to Manage Your Tasks?
+      </h1>
+
+      <h3 id="description" style="color: white" class="mama">
+        Don't have an account? Sign up and join your team.
+      </h3>
+
+      <!-- NAVIGATE TO SIGNUP PAGE -->
+      <a href="/mobileLogIn/signup.html" id="clickSignUP"> Sign Up </a>
+
+      <!-- LOGIN ERROR DIALOG -->
+      <div class="login-error-overlay" id="loginErrorDialog" hidden>
+        <div class="login-error-dialog" role="alertdialog" aria-modal="true">
+          <div class="error-icon">
+            <i data-lucide="lock-keyhole"></i>
+          </div>
+
+          <h2>Login Failed</h2>
+
+          <p>
+            Incorrect ID number or password. Please check your credentials and
+            try again.
+          </p>
+
+          <button type="button" id="tryAgainBtn">Try Again</button>
+        </div>
+      </div>
+
+      <!-- EMPTY FIELDS DIALOG -->
+      <div class="login-error-overlay" id="emptyFieldsDialog" hidden>
+        <div class="login-error-dialog" role="alertdialog" aria-modal="true">
+          <div class="error-icon">
+            <i data-lucide="alert-circle"></i>
+          </div>
+
+          <h2>Missing Information</h2>
+
+          <p>Please enter your Account ID and password before signing in.</p>
+
+          <button type="button" id="emptyFieldsBtn">Try Again</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="js/login.js"></script>
+    <script src="../js/devices.js"></script>
+    <script>
+      lucide.createIcons();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../css/SignUpM.css" />
+    <title>StaffFlow - Sign Up</title>
+    <link rel="icon" href="image/icon.png" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+
+  <body>
+    <div class="bord">
+      <div class="rightside">
+        <div class="inputs">
+          <h1 id="fillup">Create your account</h1>
+          <p id="paragrapht-na-gamay">Fill in your details to get started.</p>
+
+          <div class="name-section">
+            <div class="firstname-section">
+              <label>First name</label>
+              <input
+                class="all-right"
+                type="text"
+                id="firstName"
+                placeholder="First Name"
+              />
+              <i data-lucide="user"></i>
+            </div>
+
+            <div class="lastname-section">
+              <label>Last name</label>
+              <input
+                class="all-right"
+                type="text"
+                id="lastName"
+                placeholder="Last Name"
+              />
+              <i data-lucide="user"></i>
+            </div>
+          </div>
+
+          <div class="threeinputs">
+            <div class="accountnumber-section">
+              <label>Account ID</label>
+              <input
+                class="all-right"
+                type="text"
+                id="id"
+                placeholder="ID number"
+              />
+              <i data-lucide="id-card"></i>
+            </div>
+
+            <div class="password-section">
+              <label>Password</label>
+              <input
+                class="all-right"
+                type="password"
+                id="rightPassword"
+                placeholder="Enter Password"
+              />
+              <i data-lucide="lock"></i>
+            </div>
+
+            <div class="select-role-border">
+              <label for="selec-role">Account Role</label>
+              <select name="role" id="selec-role">
+                <option value="manager">Manager</option>
+                <option value="employee">Employee</option>
+              </select>
+              <i data-lucide="badge-check"></i>
+            </div>
+
+            <button type="button" id="legitNaSignUp">Sign Up</button>
+          </div>
+        </div>
+      </div>
+
+      <p>Already have an account?</p>
+      <a href="/mobileLogIn/LogInM.html">Sign In</a>
+    </div>
+
+    <div class="login-error-overlay" id="signupDialog" hidden>
+      <div class="login-error-dialog" role="alertdialog" aria-modal="true">
+        <div class="error-icon">
+          <i data-lucide="alert-circle"></i>
+        </div>
+
+        <h2 id="signupDialogTitle">Signup Notice</h2>
+        <p id="signupDialogMessage">Please check your information.</p>
+
+        <button type="button" id="signupDialogBtn">OK</button>
+      </div>
+    </div>
+
+    <script src="js/signup.js"></script>
+    <script src="../js/devices.js"></script>
+    <script>
+      lucide.createIcons();
+    </script>
+  </body>
+</html>

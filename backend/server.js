@@ -1,10 +1,11 @@
 const express = require("express");
 const path = require("path");
 const session = require("express-session");
+const UAParser = require("ua-parser-js");
 
 const authRoutes = require("./routes/authRoutes");
 const teamsRoutes = require("./routes/teamsRoutes");
-const usersRoutes = require("./routes/usersRoutes"); // NEW
+const usersRoutes = require("./routes/usersRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const tasksRoute = require("./routes/tasksRoute");
 
@@ -13,6 +14,22 @@ const PORT = 3000;
 
 // Middleware
 app.use(express.json());
+
+// Device detection
+app.use((req, res, next) => {
+  const parser = new UAParser(req.headers["user-agent"]);
+  const device = parser.getDevice();
+
+  let deviceType = "desktop";
+
+  if (device.type === "mobile" || device.type === "tablet") {
+    deviceType = "mobile";
+  }
+
+  req.deviceType = deviceType;
+
+  next();
+});
 
 // Session configuration
 app.use(
@@ -40,27 +57,43 @@ app.use("/api/users", usersRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/tasks", tasksRoute);
 
-// Home page - Check existing session
+// Device detection test
+app.get("/api/device", (req, res) => {
+  res.json({
+    device: req.deviceType,
+  });
+});
+
+// Home page - Automatically select page by device
 app.get("/", (req, res) => {
-  if (!req.session.user) {
-    return res.sendFile(path.join(__dirname, "../frontend/LogIn.html"));
+  // Check existing session
+  if (req.session.user) {
+    const role = req.session.user.role;
+
+    const dashboards = {
+      admin: "layout/adminEnd/dashboared.html",
+      manager: "layout/managerEnd/manager.html",
+      employee: "layout/employeeEnd/employedashboard.html",
+    };
+
+    const dashboard = dashboards[role];
+
+    if (!dashboard) {
+      return res.redirect("/LogIn.html");
+    }
+
+    return res.redirect("/" + dashboard);
   }
 
-  const role = req.session.user.role;
-
-  const dashboards = {
-    admin: "layout/adminEnd/dashboared.html",
-    manager: "layout/managerEnd/manager.html",
-    employee: "layout/employeeEnd/employedashboard.html",
-  };
-
-  const dashboard = dashboards[role];
-
-  if (!dashboard) {
-    return res.redirect("/LogIn.html");
+  // Mobile login
+  if (req.deviceType === "mobile") {
+    return res.sendFile(
+      path.join(__dirname, "../frontend/mobileLogIn/LogInM.html"),
+    );
   }
 
-  return res.redirect("/" + dashboard);
+  // Desktop login
+  return res.sendFile(path.join(__dirname, "../frontend/LogIn.html"));
 });
 
 // Test database connection

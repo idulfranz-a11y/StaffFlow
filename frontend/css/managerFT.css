@@ -1,7 +1,8 @@
 .mainbox {
   display: flex;
   flex-direction: row;
-  margin-top: 4.5rem;
+  margin-top: 6rem;
+
   gap: 15px;
   margin-left: 70px;
 }

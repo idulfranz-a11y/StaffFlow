@@ -19,14 +19,16 @@
         <div class="topcircle"></div>
 
         <a href="employedash.html">
-          <img class="stafflow" src="../../image/icon.png" alt="Icon"
-        /></a>
+          <img class="stafflow" src="../../image/icon.png" alt="Icon" />
+        </a>
         <h1 id="StaffFlow" class="stafflow">StaffFlow</h1>
       </div>
+
       <label id="menu">Menu</label>
 
       <nav id="side-nav">
         <div class="box-hover"></div>
+
         <a href="employedash.html">
           <i data-lucide="house"></i>
           <span>Home</span>
@@ -52,16 +54,20 @@
           <span>Leave Workspace</span>
         </button>
       </nav>
+
       <dialog id="logout-button">
         <div class="box-logout">
           <div class="logout-border">
             <i data-lucide="log-out"></i>
           </div>
+
           <h3>Log out of StaffFlow?</h3>
+
           <p>
             Are you sure do you want to log out? You'll need to sign in again to
             view your work.
           </p>
+
           <div class="choices">
             <button type="button" id="yes-btn">Yes</button>
             <button type="button" id="no-btn">No</button>
@@ -69,22 +75,27 @@
         </div>
       </dialog>
     </div>
+
     <div class="topbar">
       <div class="greetings">
         <strong>Home</strong>
         <p>EMPLOYEE WORKSPACE</p>
       </div>
+
       <div class="right-side-section">
         <input type="search" placeholder="Search Tasks Or Teams" />
+
         <div class="border-ni-ambot-basta-ari-lang-sa-ni">
           <button class="notif-btn" type="button">
             <i data-lucide="bell-ring"></i>
           </button>
         </div>
+
         <div class="account-section-topbar">
           <div class="circle-sa-icon">
             <i class="account-user" data-lucide="user"></i>
           </div>
+
           <div class="label-sa-account">
             <p class="Employename" id="account-name-topbar">Franz Ryle Idul</p>
             <p class="account-role" id="role-name-topbar">Manager</p>
@@ -92,33 +103,30 @@
         </div>
       </div>
     </div>
-    <main class="main-myteam">
-      <div class="mainheader">
-        <p class="workplace">YOUR WORKPLACE</p>
-        <div class="user-name-header">
-          <h2>Welcome Back,</h2>
-          <h2 id="usersname">Franz!</h2>
-        </div>
 
-        <p id="here">Here's what's happening today.</p>
-      </div>
+    <main class="main-myteam">
+      <!-- DASHBOARD STATISTICS -->
       <div class="mainbox">
         <div class="boxes" id="boxes1">
           <p class="box-description">Total Task</p>
           <p class="task-value">2</p>
           <p class="value-descreption">Past their due date</p>
+
           <div class="icon-border">
             <i class="manager-icon" data-lucide="clipboard-list"></i>
           </div>
         </div>
+
         <div class="boxes" id="boxes2">
           <p class="box-description">Task Done</p>
           <p class="task-value">6</p>
           <p class="value-descreption">Still in progress</p>
+
           <div class="icon-border">
             <i class="manager-icon" data-lucide="file-check"></i>
           </div>
         </div>
+
         <div class="boxes" id="boxes3">
           <p class="box-description">Pending Task</p>
           <p class="task-value">9</p>
@@ -128,6 +136,7 @@
             <i class="manager-icon-clock" data-lucide="clock"></i>
           </div>
         </div>
+
         <div class="boxes" id="boxes4">
           <p class="box-description">Overdue Task</p>
           <p class="task-value">0</p>
@@ -141,13 +150,34 @@
           </div>
         </div>
       </div>
+
+      <!-- UPCOMING DEADLINES -->
+      <div class="largbox-saubos">
+        <div class="upcoming-header">
+          <div>
+            <h2>Upcoming Deadlines</h2>
+            <p>Keep track of tasks that are due soon.</p>
+          </div>
+
+          <i data-lucide="calendar-days"></i>
+        </div>
+
+        <div class="upcoming-task-list" id="upcoming-task-list">
+          <p>Loading upcoming tasks...</p>
+        </div>
+
+        <a href="myTask.html" class="upcoming-view-all"> View All Tasks </a>
+      </div>
     </main>
+
     <script>
       lucide.createIcons();
     </script>
+
     <script src="../../js/hover.js"></script>
     <script src="../../js/logout.js"></script>
     <script src="../../js/settings.js"></script>
     <script src="../../js/topbar.js"></script>
+    <script src="../../js/dashboardEM.js"></script>
   </body>
 </html>

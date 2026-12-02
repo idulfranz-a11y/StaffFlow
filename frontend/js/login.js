@@ -1,4 +1,7 @@
-// password method kato eye
+// ============================================
+// PASSWORD VISIBILITY
+// ============================================
+
 const password = document.getElementById("password");
 const togglePassword = document.getElementById("eye-icon");
 
@@ -11,6 +14,10 @@ togglePassword.addEventListener("click", function () {
 });
 
 console.log("dong rene");
+
+// ============================================
+// SIGN UP / SIGN IN ANIMATION
+// ============================================
 
 const signup = document.getElementById("clickSignUP");
 const signin = document.getElementById("clickSignIn");
@@ -32,7 +39,6 @@ signup.addEventListener("click", function () {
   signupBorder.classList.add("animate");
   signupBorder.classList.add("signup-position");
 
-  //buttons ni siya
   signup.style.zIndex = "-3";
   legitSignUp.style.zIndex = "3";
   legitSignIn.style.zIndex = "-3";
@@ -41,7 +47,6 @@ signup.addEventListener("click", function () {
   dontacc.style.visibility = "hidden";
   readytomanage.style.visibility = "hidden";
 
-  //calling all element in left
   rightside.style.visibility = "visible";
   leftside.style.visibility = "hidden";
 });
@@ -61,27 +66,80 @@ signin.addEventListener("click", function () {
   legitSignUp.style.zIndex = "-3";
   legitSignIn.style.zIndex = "3";
   signin.style.zIndex = "-3";
+
   dontacc.style.visibility = "visible";
   readytomanage.style.visibility = "visible";
 
-  //display the elements
   rightside.style.visibility = "hidden";
   leftside.style.visibility = "visible";
 });
 
-//log in logic
+// ============================================
+// LOGIN ELEMENTS
+// ============================================
 
 const employeeId = document.getElementById("idNumber");
 const loginPassword = document.getElementById("password");
 const loginMessage = document.getElementById("loginMessage");
 const loginButton = document.getElementById("signin");
 
+// ============================================
+// LOGIN ERROR DIALOGS
+// ============================================
+
+// Incorrect credentials dialog
+const loginErrorDialog = document.getElementById("loginErrorDialog");
+const tryAgainBtn = document.getElementById("tryAgainBtn");
+
+// Empty fields dialog
+const emptyFieldsDialog = document.getElementById("emptyFieldsDialog");
+const emptyFieldsBtn = document.getElementById("emptyFieldsBtn");
+
+// Show incorrect credentials dialog
+function showLoginError() {
+  loginErrorDialog.hidden = false;
+  tryAgainBtn.focus();
+}
+
+// Close incorrect credentials dialog
+function closeLoginError() {
+  loginErrorDialog.hidden = true;
+  loginPassword.focus();
+}
+
+// Show empty fields dialog
+function showEmptyFieldsError() {
+  emptyFieldsDialog.hidden = false;
+  emptyFieldsBtn.focus();
+}
+
+// Close empty fields dialog
+function closeEmptyFieldsError() {
+  emptyFieldsDialog.hidden = true;
+
+  if (!employeeId.value.trim()) {
+    employeeId.focus();
+  } else {
+    loginPassword.focus();
+  }
+}
+
+// Dialog button events
+tryAgainBtn.addEventListener("click", closeLoginError);
+emptyFieldsBtn.addEventListener("click", closeEmptyFieldsError);
+
+// ============================================
+// LOGIN LOGIC
+// ============================================
+
 loginButton.addEventListener("click", async function () {
   const idNumber = employeeId.value.trim();
   const passwordValue = loginPassword.value;
 
+  // Check empty fields
   if (!idNumber || !passwordValue) {
-    loginMessage.textContent = "yes";
+    loginMessage.textContent = "";
+    showEmptyFieldsError();
     return;
   }
 
@@ -102,11 +160,20 @@ loginButton.addEventListener("click", async function () {
 
     const data = await response.json();
 
+    // Handle unsuccessful login
     if (!response.ok) {
-      loginMessage.textContent =
-        data.message || "Login failed. Please try again.";
+      if (response.status === 401) {
+        loginMessage.textContent = "";
+        showLoginError();
+      } else {
+        loginMessage.textContent =
+          data.message || "Login failed. Please try again.";
+      }
+
       return;
     }
+
+    // Successful login
     loginMessage.textContent = `Welcome, ${data.user.first_name}!`;
 
     const role = data.user.role;
@@ -122,6 +189,7 @@ loginButton.addEventListener("click", async function () {
     }
   } catch (error) {
     console.error("Login request failed:", error);
+
     loginMessage.textContent =
       "Unable to connect to the server. Please try again.";
   } finally {

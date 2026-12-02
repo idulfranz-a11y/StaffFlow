@@ -14,6 +14,7 @@
         <h1 class="header">Welcome back!</h1>
         <p class="semi-header">Sign in to your StaffFlow workspace.</p>
         <img id="icon" src="image/icon.png" alt="icon" />
+
         <div class="idNumer">
           <label>Account ID</label>
           <input
@@ -24,6 +25,7 @@
           />
           <i data-lucide="user"></i>
         </div>
+
         <div class="password">
           <label>Password</label>
           <input id="password" type="password" class="input" />
@@ -32,8 +34,10 @@
             <i data-lucide="eye"></i>
           </button>
         </div>
+
         <p id="loginMessage" role="status"></p>
       </div>
+
       <button id="clickSignIn">Sign In</button>
       <button type="button" id="signin">Sign In</button>
 
@@ -42,16 +46,20 @@
       <h1 id="readytomanage" style="color: aliceblue" class="greetings">
         Ready to Manage Your Tasks?
       </h1>
+
       <h3 id="description" style="color: white" class="mama">
         Don't have an account? Sign up and join your team.
       </h3>
+
       <button id="clickSignUP" type="button">Sign up</button>
+
       <div class="rightside" style="visibility: hidden">
         <div class="inputs">
           <h1 class="header-rightside">Already Have An Account?</h1>
           <h1 id="fillup">Create your account</h1>
           <h3 id="left-description">Sign in to pick where you left off .</h3>
           <p id="paragrapht-na-gamay">Fill in your details to get started.</p>
+
           <div class="name-section">
             <div class="firstname-section">
               <label>First name</label>
@@ -63,6 +71,7 @@
               />
               <i data-lucide="user"></i>
             </div>
+
             <div class="lastname-section">
               <label>Last name</label>
               <input
@@ -74,6 +83,7 @@
               <i data-lucide="user"></i>
             </div>
           </div>
+
           <div class="threeinputs">
             <div class="accountnumber-section">
               <label>Account ID</label>
@@ -85,6 +95,7 @@
               />
               <i data-lucide="id-card"></i>
             </div>
+
             <div class="password-section">
               <label>Password</label>
               <input
@@ -95,6 +106,7 @@
               />
               <i data-lucide="lock"></i>
             </div>
+
             <div class="select-role-border">
               <label for="selec-role">Account Role</label>
               <select name="role" id="selec-role">
@@ -104,11 +116,60 @@
               </select>
               <i data-lucide="badge-check"></i>
             </div>
+
             <button type="submit" id="legitNaSignUp">Sign Up</button>
           </div>
         </div>
       </div>
+
+      <!-- Login Error Dialog -->
+      <div class="login-error-overlay" id="loginErrorDialog" hidden>
+        <div class="login-error-dialog" role="alertdialog" aria-modal="true">
+          <div class="error-icon">
+            <i data-lucide="lock-keyhole"></i>
+          </div>
+
+          <h2>Login Failed</h2>
+
+          <p>
+            Incorrect ID number or password. Please check your credentials and
+            try again.
+          </p>
+
+          <button type="button" id="tryAgainBtn">Try Again</button>
+        </div>
+      </div>
     </div>
+    <!-- Empty Fields Dialog -->
+    <div class="login-error-overlay" id="emptyFieldsDialog" hidden>
+      <div class="login-error-dialog" role="alertdialog" aria-modal="true">
+        <div class="error-icon">
+          <i data-lucide="alert-circle"></i>
+        </div>
+
+        <h2>Missing Information</h2>
+
+        <p>Please enter your Account ID and password before signing in.</p>
+
+        <button type="button" id="emptyFieldsBtn">Try Again</button>
+      </div>
+    </div>
+
+    <!-- Signup Warning / Result Dialog -->
+    <div class="login-error-overlay" id="signupDialog" hidden>
+      <div class="login-error-dialog" role="alertdialog" aria-modal="true">
+        <div class="error-icon">
+          <i data-lucide="alert-circle"></i>
+        </div>
+
+        <h2 id="signupDialogTitle">Signup Notice</h2>
+
+        <p id="signupDialogMessage">Please check your information.</p>
+
+        <button type="button" id="signupDialogBtn">OK</button>
+      </div>
+    </div>
+
     <script src="js/login.js"></script>
     <script src="js/signup.js"></script>
     <script>

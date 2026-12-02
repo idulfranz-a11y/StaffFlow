@@ -1,0 +1,281 @@
+/* =========================================
+   STAFFFLOW LOGIN - MOBILE RESPONSIVE
+========================================= */
+
+@media screen and (max-width: 600px) {
+  /* PAGE BACKGROUND */
+  body {
+    min-height: 100vh;
+    height: auto;
+    margin: 0;
+    padding: 25px 15px;
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    overflow-x: hidden;
+
+    background:
+      linear-gradient(rgba(15, 45, 36, 0.72), rgba(15, 45, 36, 0.82)),
+      url("../image/tungtungtungoffice.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  /* MAIN LOGIN CONTAINER */
+  .bord {
+    width: 100%;
+    max-width: 400px;
+    min-height: 570px;
+    height: auto;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 35px 22px;
+    box-sizing: border-box;
+
+    border-radius: 22px;
+    overflow: hidden;
+
+    background: rgba(237, 244, 238, 0.96);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
+  }
+
+  /* LEFT SIDE / LOGIN FORM */
+  .leftside {
+    width: 100%;
+    height: auto;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 0;
+    margin: 0;
+  }
+
+  /* LOGIN HEADER */
+  .header {
+    width: 100%;
+    margin: 15px 0 5px;
+
+    color: #183e36;
+    font-size: 27px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .semi-header {
+    width: 100%;
+    margin: 0 0 25px;
+
+    color: #60766a;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  /* STAFFLOW ICON */
+  #icon {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+    margin-bottom: 25px;
+  }
+
+  /* INPUT CONTAINERS */
+  .idNumer,
+  .password {
+    width: 100%;
+    height: auto;
+    min-height: 75px;
+
+    position: relative;
+    margin-bottom: 15px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .idNumer label,
+  .password label {
+    position: relative;
+    margin-bottom: 7px;
+
+    color: #183e36;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* INPUT FIELDS */
+  .input {
+    width: 100%;
+    height: 48px;
+
+    padding: 0 45px 0 15px;
+    box-sizing: border-box;
+
+    border: 1px solid #bdcfc1;
+    border-radius: 10px;
+    outline: none;
+
+    background: #ffffff;
+    color: #183e36;
+    font-size: 14px;
+  }
+
+  .input:focus {
+    border-color: #183e36;
+    box-shadow: 0 0 0 3px rgba(24, 62, 54, 0.1);
+  }
+
+  /* INPUT SVG ICONS */
+  .idNumer svg,
+  .password svg {
+    width: 19px;
+    height: 19px;
+
+    position: absolute;
+    right: 15px;
+    top: 42px;
+
+    color: #668474;
+    stroke-width: 1.8;
+    pointer-events: none;
+  }
+
+  /* PASSWORD EYE BUTTON */
+  #eye-icon {
+    width: 35px;
+    height: 35px;
+
+    position: absolute;
+    right: 7px;
+    top: 35px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  #eye-icon svg {
+    width: 18px;
+    height: 18px;
+
+    position: static;
+    color: #668474;
+    pointer-events: none;
+  }
+
+  /* LOGIN MESSAGE */
+  #loginMessage {
+    width: 100%;
+    min-height: 18px;
+    margin: 0 0 10px;
+
+    color: #b3261e;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* SIGN IN BUTTON */
+  #signin {
+    width: 100%;
+    height: 48px;
+
+    position: relative;
+    margin-top: 5px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #183e36;
+    color: white;
+
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: 0.2s ease;
+  }
+
+  #signin:active {
+    transform: scale(0.98);
+  }
+
+  /* DECORATIVE SIGNUP SECTION */
+  .signup-border {
+    width: 100%;
+    height: 1px;
+
+    position: relative;
+    margin-top: 25px;
+
+    background: #cbd9ce;
+  }
+
+  .greetings {
+    width: 100%;
+    margin: 18px 0 5px;
+
+    color: #183e36 !important;
+    font-size: 17px;
+    text-align: center;
+  }
+
+  .mama {
+    width: 100%;
+    margin: 5px 0 12px;
+
+    color: #60766a !important;
+    font-size: 12px;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  /* SIGNUP LINK */
+  #clickSignUP {
+    position: relative;
+
+    color: #183e36;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  #clickSignUP:hover {
+    color: #628a70;
+  }
+
+  /* MODAL OVERLAYS */
+  .login-error-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+    box-sizing: border-box;
+
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .login-error-overlay[hidden] {
+    display: none;
+  }
+}

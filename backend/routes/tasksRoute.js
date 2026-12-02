@@ -42,5 +42,6 @@ router.get(
   taskController.downloadSubmission,
 );
 router.patch("/:taskId/status", taskController.updateTaskStatus);
-
+// Manager dashboard statistics
+router.get("/statistics", taskController.getTaskStatistics);
 module.exports = router;

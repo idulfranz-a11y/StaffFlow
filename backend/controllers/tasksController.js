@@ -1270,6 +1270,93 @@ const updateTaskStatus = (req, res) => {
   });
 };
 
+// ============================================
+// Get Manager Dashboard Statistics
+// ============================================
+
+// ============================================
+// Get Manager Dashboard Statistics
+// ============================================
+
+const getTaskStatistics = (req, res) => {
+  // 1. Verify manager session
+  if (!req.session.user || req.session.user.role !== "manager") {
+    return res.status(403).json({
+      message: "Only managers can view task statistics.",
+    });
+  }
+
+  const managerID = req.session.user.id;
+
+  // 2. Calculate task statistics
+  const query = `
+    SELECT
+      COUNT(*) AS total_tasks,
+
+      SUM(
+        CASE
+          WHEN stats.total_assigned > 0
+            AND stats.completed_count = stats.total_assigned
+          THEN 1 ELSE 0
+        END
+      ) AS completed_tasks,
+
+      SUM(
+        CASE
+          WHEN stats.pending_count > 0
+          THEN 1 ELSE 0
+        END
+      ) AS pending_tasks,
+
+      SUM(
+        CASE
+          WHEN t.deadline < CURDATE()
+            AND (
+              COALESCE(stats.total_assigned, 0) = 0
+              OR stats.completed_count < stats.total_assigned
+            )
+          THEN 1 ELSE 0
+        END
+      ) AS overdue_tasks
+
+    FROM tasks t
+
+    LEFT JOIN (
+      SELECT
+        task_record_id,
+        COUNT(*) AS total_assigned,
+        SUM(status = 'Completed') AS completed_count,
+        SUM(status = 'Pending') AS pending_count
+      FROM task_assignments
+      GROUP BY task_record_id
+    ) stats ON stats.task_record_id = t.id
+
+    WHERE t.assigned_by = ?
+  `;
+
+  db.query(query, [managerID], (error, results) => {
+    if (error) {
+      console.error("Dashboard statistics failed:", error.message);
+
+      return res.status(500).json({
+        message: "Unable to retrieve dashboard statistics.",
+      });
+    }
+
+    const stats = results[0];
+
+    return res.status(200).json({
+      message: "Dashboard statistics retrieved successfully.",
+      statistics: {
+        totalTasks: Number(stats.total_tasks) || 0,
+        completedTasks: Number(stats.completed_tasks) || 0,
+        pendingTasks: Number(stats.pending_tasks) || 0,
+        overdueTasks: Number(stats.overdue_tasks) || 0,
+      },
+    });
+  });
+};
+
 module.exports = {
   createTask,
   getMyTasks,
@@ -1283,5 +1370,6 @@ module.exports = {
   createTaskComment,
   createTaskProgress,
   getTaskProgress,
-  updateTaskStatus, // NEW
+  updateTaskStatus,
+  getTaskStatistics, // NEW
 };

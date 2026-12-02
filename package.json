@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "express-session": "^1.19.0",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "ua-parser-js": "^2.0.10"
   }
 }

@@ -1,11 +1,16 @@
 const express = require("express");
 const taskController = require("../controllers/tasksController");
 const upload = require("../middleWare/uploadmiddleWare");
+const taskAttachmentUpload = require("../middleWare/taskAttachmentUpload");
 
 const router = express.Router();
 
 // Manager creates a task
-router.post("/", taskController.createTask);
+router.post(
+  "/",
+  taskAttachmentUpload.single("attachment"),
+  taskController.createTask,
+);
 
 // Employee submits work
 router.post(
@@ -44,4 +49,8 @@ router.get(
 router.patch("/:taskId/status", taskController.updateTaskStatus);
 // Manager dashboard statistics
 router.get("/statistics", taskController.getTaskStatistics);
+router.get(
+  "/:taskId/attachments/:attachmentId/download",
+  taskController.downloadTaskAttachment,
+);
 module.exports = router;

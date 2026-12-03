@@ -1230,24 +1230,28 @@ body.dark-mode .main-myteam {
 
 .upcoming-header h2 {
   color: #183e36;
-  margin: 15px;
+  margin-top: 5%;
+  margin-left: 5%;
   font-size: 23px;
 }
 
 .upcoming-header p {
   color: #84948a;
-  margin-top: 7px;
+  margin-top: -8%;
+  margin-left: 5%;
 }
 
 .upcoming-header svg {
   width: 30px;
   height: 30px;
   color: #2d5e4e;
+  margin-right: 5%;
 }
 
 .upcoming-task-list {
   display: flex;
   flex-direction: column;
+  margin-left: 1%;
 }
 
 .upcoming-task {
@@ -1303,4 +1307,86 @@ body.dark-mode .main-myteam {
 
 .upcoming-view-all:hover {
   text-decoration: underline;
+}
+
+/* =========================================
+   EMPLOYEE - MANAGER TASK ATTACHMENTS
+========================================= */
+
+#modal-task-attachments {
+  width: 80%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+#modal-task-attachments p {
+  color: #87968b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.employee-task-attachment {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+
+  background: #edf4ee;
+  border: 1px solid #d8e2da;
+  border-radius: 9px;
+}
+
+.employee-task-attachment .file-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #183e36;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.employee-task-attachment .download-attachment-btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+
+  background: #183e36;
+  color: #ffffff;
+
+  border: none;
+  border-radius: 6px;
+
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.employee-task-attachment .download-attachment-btn:hover {
+  background: #28594d;
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media screen and (max-width: 600px) {
+  #modal-task-attachments {
+    width: 100%;
+  }
+
+  .employee-task-attachment {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .employee-task-attachment .download-attachment-btn {
+    width: 100%;
+  }
 }

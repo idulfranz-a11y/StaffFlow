@@ -23,8 +23,6 @@ const commentForm = document.getElementById("comment-form");
 const commentInput = document.getElementById("comment-input");
 
 let selectedTaskId = null;
-
-// Actual tasks retrieved from MySQL
 let managerTasks = [];
 
 // ============================================
@@ -127,15 +125,20 @@ async function loadManagerTasks() {
 
     managerTasks = data.tasks.map((task) => {
       let members = task.assigned_members;
+      let attachments = task.attachments;
 
       if (typeof members === "string") {
         members = JSON.parse(members);
       }
 
+      if (typeof attachments === "string") {
+        attachments = JSON.parse(attachments);
+      }
+
       return {
         ...task,
         assigned_members: Array.isArray(members) ? members : [],
-        attachments: [],
+        attachments: Array.isArray(attachments) ? attachments : [],
         comments: [],
         submissions: [],
       };
@@ -158,14 +161,9 @@ async function loadManagerTasks() {
 }
 
 // ============================================
-// DISPLAY TASKS IN TABLE
+// CREATE TASK FORM FUNCTIONALITY
 // ============================================
 
-/* ============================================
-   CREATE TASK FORM FUNCTIONALITY
-============================================ */
-
-// HTML elements
 const createTaskButton = document.getElementById("new-task");
 const createTaskDialog = document.getElementById("task-dialog");
 const closeCreateTaskButton = document.getElementById("close-task");
@@ -225,7 +223,6 @@ async function loadManagerTeams() {
       return;
     }
 
-    // Populate team dropdown
     teams.forEach((team) => {
       const option = document.createElement("option");
 
@@ -285,7 +282,6 @@ taskTeamSelect.addEventListener("change", async () => {
       return;
     }
 
-    // All checkbox
     let memberHTML = `
       <label class="member-option">
         <input
@@ -296,7 +292,6 @@ taskTeamSelect.addEventListener("change", async () => {
       </label>
     `;
 
-    // Individual employee checkboxes
     members.forEach((member) => {
       const memberId = member.user_id ?? member.id;
 
@@ -318,7 +313,6 @@ taskTeamSelect.addEventListener("change", async () => {
 
     taskMemberSelection.innerHTML = memberHTML;
 
-    // Select All functionality
     const selectAllCheckbox = document.getElementById("select-all-members");
 
     const individualCheckboxes =
@@ -330,7 +324,6 @@ taskTeamSelect.addEventListener("change", async () => {
       });
     });
 
-    // Update All checkbox when individual members change
     individualCheckboxes.forEach((checkbox) => {
       checkbox.addEventListener("change", () => {
         selectAllCheckbox.checked = Array.from(individualCheckboxes).every(
@@ -352,7 +345,7 @@ taskTeamSelect.addEventListener("change", async () => {
 });
 
 // ============================================
-// CREATE TASK AND SAVE TO MYSQL
+// CREATE TASK AND UPLOAD ATTACHMENT
 // ============================================
 
 createTaskForm.addEventListener("submit", async (event) => {
@@ -364,12 +357,10 @@ createTaskForm.addEventListener("submit", async (event) => {
   const priority = document.getElementById("priority").value;
   const deadline = document.getElementById("deadline").value;
 
-  // Get selected employee IDs
   const selectedMembers = Array.from(
     taskMemberSelection.querySelectorAll(".individual-member:checked"),
   ).map((checkbox) => Number(checkbox.value));
 
-  // Validate fields
   if (!title || !teamId || !deadline) {
     alert("Please complete the required fields.");
     return;
@@ -380,14 +371,23 @@ createTaskForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  const taskData = {
-    title,
-    description,
-    team_id: Number(teamId),
-    priority,
-    deadline,
-    assigned_members: selectedMembers,
-  };
+  // Get selected attachment
+  const attachmentInput = document.getElementById("input-file");
+  const attachmentFile = attachmentInput?.files[0];
+
+  // Create FormData
+  const formData = new FormData();
+
+  formData.append("title", title);
+  formData.append("description", description);
+  formData.append("team_id", teamId);
+  formData.append("priority", priority);
+  formData.append("deadline", deadline);
+  formData.append("assigned_members", JSON.stringify(selectedMembers));
+
+  if (attachmentFile) {
+    formData.append("attachment", attachmentFile);
+  }
 
   createTaskSubmitButton.disabled = true;
   createTaskSubmitButton.textContent = "Creating...";
@@ -395,10 +395,7 @@ createTaskForm.addEventListener("submit", async (event) => {
   try {
     const response = await fetch("/api/tasks", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(taskData),
+      body: formData,
     });
 
     const data = await response.json();
@@ -409,7 +406,6 @@ createTaskForm.addEventListener("submit", async (event) => {
 
     alert("Task created successfully!");
 
-    // Reset form and close modal
     createTaskForm.reset();
 
     availableTeamMembers = [];
@@ -420,7 +416,6 @@ createTaskForm.addEventListener("submit", async (event) => {
 
     createTaskDialog.close();
 
-    // Refresh manager's task table
     await loadManagerTasks();
   } catch (error) {
     console.error("Creating task failed:", error);
@@ -430,6 +425,10 @@ createTaskForm.addEventListener("submit", async (event) => {
     createTaskSubmitButton.textContent = "Create Task";
   }
 });
+
+// ============================================
+// DISPLAY TASKS IN TABLE
+// ============================================
 
 function renderTaskTable() {
   taskList.innerHTML = "";
@@ -543,18 +542,72 @@ function openTaskDetails(taskId) {
   }
 
   // Display task attachments
-  detailsAttachments.innerHTML = `
-    <div class="details-empty">No attached files.</div>
-  `;
+  renderTaskAttachments(task);
 
-  // Retrieve saved comments from MySQL
   loadTaskComments(task);
-
-  // Retrieve submitted employee work
   renderSubmittedWork(task);
 
   taskDetailsDialog.showModal();
 }
+
+// ============================================
+// DISPLAY MANAGER TASK ATTACHMENTS
+// ============================================
+
+function renderTaskAttachments(task) {
+  detailsAttachments.innerHTML = "";
+
+  const attachments = task.attachments || [];
+
+  if (attachments.length === 0) {
+    detailsAttachments.innerHTML = `
+      <div class="details-empty">No attached files.</div>
+    `;
+    return;
+  }
+
+  attachments.forEach((attachment) => {
+    const attachmentElement = document.createElement("div");
+
+    attachmentElement.className = "details-attachment";
+
+    const fileName = document.createElement("span");
+    fileName.textContent = attachment.file_name;
+
+    const downloadButton = document.createElement("button");
+    downloadButton.type = "button";
+    downloadButton.className = "download-task-attachment-btn";
+    downloadButton.textContent = "Download";
+    downloadButton.dataset.attachmentId = attachment.id;
+
+    attachmentElement.appendChild(fileName);
+    attachmentElement.appendChild(downloadButton);
+
+    detailsAttachments.appendChild(attachmentElement);
+  });
+}
+
+// ============================================
+// DOWNLOAD TASK ATTACHMENTS
+// ============================================
+
+detailsAttachments.addEventListener("click", (event) => {
+  const downloadButton = event.target.closest(".download-task-attachment-btn");
+
+  if (!downloadButton) return;
+
+  const task = managerTasks.find((item) => item.id === selectedTaskId);
+
+  if (!task) return;
+
+  const attachmentId = downloadButton.dataset.attachmentId;
+
+  const url =
+    `/api/tasks/${encodeURIComponent(task.task_id)}` +
+    `/attachments/${encodeURIComponent(attachmentId)}/download`;
+
+  window.open(url, "_blank", "noopener");
+});
 
 // ============================================
 // LOAD COMMENTS FROM MYSQL
@@ -709,7 +762,6 @@ async function renderSubmittedWork(task) {
 
     task.submissions = submissions;
 
-    // Prevent results from another task appearing in the open modal
     if (selectedTaskId !== task.id) return;
 
     if (submissions.length === 0) {
@@ -799,7 +851,6 @@ submittedWork.addEventListener("click", async (event) => {
 
   if (!task) return;
 
-  // VIEW FILE
   if (viewButton) {
     const versionId = viewButton.dataset.versionId;
 
@@ -811,7 +862,6 @@ submittedWork.addEventListener("click", async (event) => {
     return;
   }
 
-  // DOWNLOAD FILE
   if (downloadButton) {
     const versionId = downloadButton.dataset.versionId;
 
@@ -823,7 +873,6 @@ submittedWork.addEventListener("click", async (event) => {
     return;
   }
 
-  // RETURN FILE FOR REVISION
   if (returnButton) {
     const versionId = returnButton.dataset.versionId;
 

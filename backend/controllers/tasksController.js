@@ -3,48 +3,89 @@ const fs = require("fs");
 const path = require("path");
 
 // ============================================
+// Helper: Remove Uploaded Task Attachment
+// ============================================
+
+const removeTaskAttachmentFile = (file) => {
+  if (!file?.path) return;
+
+  fs.unlink(file.path, (error) => {
+    if (error && error.code !== "ENOENT") {
+      console.error("Attachment cleanup failed:", error.message);
+    }
+  });
+};
+
+// ============================================
 // Create a Task (Manager)
 // ============================================
 
 const createTask = (req, res) => {
+  const cleanupFile = () => removeTaskAttachmentFile(req.file);
+
   // 1. Verify manager session
   if (!req.session.user || req.session.user.role !== "manager") {
+    cleanupFile();
+
     return res.status(403).json({
       message: "Only managers can create tasks.",
     });
   }
 
-  const manager_id = req.session.user.id;
+  const managerID = req.session.user.id;
 
-  const { title, description, team_id, priority, deadline, assigned_members } =
+  let { title, description, team_id, priority, deadline, assigned_members } =
     req.body;
 
-  // 2. Validate required information
+  // 2. Parse assigned_members because FormData sends it as a string
+  if (typeof assigned_members === "string") {
+    try {
+      assigned_members = JSON.parse(assigned_members);
+    } catch (error) {
+      cleanupFile();
+
+      return res.status(400).json({
+        message: "Invalid employee selection format.",
+      });
+    }
+  }
+
+  // 3. Validate task information
   if (typeof title !== "string" || !title.trim()) {
+    cleanupFile();
+
     return res.status(400).json({
       message: "Task title is required.",
     });
   }
 
   if (title.trim().length > 150) {
+    cleanupFile();
+
     return res.status(400).json({
       message: "Task title must not exceed 150 characters.",
     });
   }
 
   if (!team_id || !Number.isInteger(Number(team_id))) {
+    cleanupFile();
+
     return res.status(400).json({
       message: "Please select a valid team.",
     });
   }
 
   if (!deadline) {
+    cleanupFile();
+
     return res.status(400).json({
       message: "Task deadline is required.",
     });
   }
 
   if (!Array.isArray(assigned_members) || assigned_members.length === 0) {
+    cleanupFile();
+
     return res.status(400).json({
       message: "Please assign the task to at least one employee.",
     });
@@ -53,6 +94,8 @@ const createTask = (req, res) => {
   const allowedPriorities = ["Low", "Medium", "High"];
 
   if (!allowedPriorities.includes(priority)) {
+    cleanupFile();
+
     return res.status(400).json({
       message: "Invalid task priority.",
     });
@@ -66,12 +109,14 @@ const createTask = (req, res) => {
   const employeeIDs = [...new Set(assigned_members.map(Number))];
 
   if (employeeIDs.some((id) => !Number.isSafeInteger(id) || id <= 0)) {
+    cleanupFile();
+
     return res.status(400).json({
       message: "Invalid employee selection.",
     });
   }
 
-  // 3. Verify that the team belongs to this manager
+  // 4. Verify that the team belongs to this manager
   const checkTeam = `
     SELECT id
     FROM teams
@@ -79,8 +124,10 @@ const createTask = (req, res) => {
     LIMIT 1
   `;
 
-  db.query(checkTeam, [selectedTeam, manager_id], (error, teams) => {
+  db.query(checkTeam, [selectedTeam, managerID], (error, teams) => {
     if (error) {
+      cleanupFile();
+
       console.error("Team verification failed:", error.message);
 
       return res.status(500).json({
@@ -89,12 +136,14 @@ const createTask = (req, res) => {
     }
 
     if (teams.length === 0) {
+      cleanupFile();
+
       return res.status(403).json({
         message: "You do not own this team.",
       });
     }
 
-    // 4. Verify that all selected employees belong to the team
+    // 5. Verify that all selected employees belong to the team
     const placeholders = employeeIDs.map(() => "?").join(", ");
 
     const checkMembers = `
@@ -108,6 +157,8 @@ const createTask = (req, res) => {
 
     db.query(checkMembers, [selectedTeam, ...employeeIDs], (error, members) => {
       if (error) {
+        cleanupFile();
+
         console.error("Employee verification failed:", error.message);
 
         return res.status(500).json({
@@ -116,14 +167,18 @@ const createTask = (req, res) => {
       }
 
       if (members.length !== employeeIDs.length) {
+        cleanupFile();
+
         return res.status(400).json({
           message: "One or more selected employees do not belong to this team.",
         });
       }
 
-      // 5. Begin database transaction
+      // 6. Begin database transaction
       db.beginTransaction((error) => {
         if (error) {
+          cleanupFile();
+
           console.error("Transaction failed:", error.message);
 
           return res.status(500).json({
@@ -131,7 +186,49 @@ const createTask = (req, res) => {
           });
         }
 
-        // 6. Insert main task
+        // Handle transaction errors
+        const failTransaction = (message, logMessage, error) => {
+          db.rollback(() => {
+            cleanupFile();
+
+            if (error) {
+              console.error(logMessage, error.message);
+            }
+
+            return res.status(500).json({ message });
+          });
+        };
+
+        // Commit transaction
+        const finishTransaction = (taskRecordID, finalTaskID) => {
+          db.commit((error) => {
+            if (error) {
+              return failTransaction(
+                "Unable to save task.",
+                "Transaction commit failed:",
+                error,
+              );
+            }
+
+            return res.status(201).json({
+              message: "Task created successfully!",
+              task: {
+                id: taskRecordID,
+                task_id: finalTaskID,
+                title: cleanTitle,
+                team_id: selectedTeam,
+                assigned_members: employeeIDs,
+                attachment: req.file
+                  ? {
+                      file_name: req.file.originalname,
+                    }
+                  : null,
+              },
+            });
+          });
+        };
+
+        // 7. Insert main task
         const insertTask = `
           INSERT INTO tasks (
             task_id,
@@ -153,26 +250,24 @@ const createTask = (req, res) => {
             temporaryTaskID,
             cleanTitle,
             cleanDescription,
-            manager_id,
+            managerID,
             selectedTeam,
             deadline,
             priority,
           ],
           (error, result) => {
             if (error) {
-              return db.rollback(() => {
-                console.error("Task insertion failed:", error.message);
-
-                return res.status(500).json({
-                  message: "Unable to create task.",
-                });
-              });
+              return failTransaction(
+                "Unable to create task.",
+                "Task insertion failed:",
+                error,
+              );
             }
 
             const taskRecordID = result.insertId;
             const finalTaskID = `TASK-${String(taskRecordID).padStart(4, "0")}`;
 
-            // 7. Update task reference
+            // 8. Update task reference
             const updateTaskID = `
               UPDATE tasks
               SET task_id = ?
@@ -181,16 +276,14 @@ const createTask = (req, res) => {
 
             db.query(updateTaskID, [finalTaskID, taskRecordID], (error) => {
               if (error) {
-                return db.rollback(() => {
-                  console.error("Task ID update failed:", error.message);
-
-                  return res.status(500).json({
-                    message: "Unable to generate task reference.",
-                  });
-                });
+                return failTransaction(
+                  "Unable to generate task reference.",
+                  "Task ID update failed:",
+                  error,
+                );
               }
 
-              // 8. Create one assignment for each employee
+              // 9. Create employee assignments
               const assignmentValues = employeeIDs.map((employeeID) => [
                 taskRecordID,
                 employeeID,
@@ -206,44 +299,48 @@ const createTask = (req, res) => {
 
               db.query(insertAssignments, [assignmentValues], (error) => {
                 if (error) {
-                  return db.rollback(() => {
-                    console.error(
-                      "Assignment insertion failed:",
-                      error.message,
-                    );
-
-                    return res.status(500).json({
-                      message: "Unable to assign task to employees.",
-                    });
-                  });
+                  return failTransaction(
+                    "Unable to assign task to employees.",
+                    "Assignment insertion failed:",
+                    error,
+                  );
                 }
 
-                // 9. Commit transaction
-                db.commit((error) => {
-                  if (error) {
-                    return db.rollback(() => {
-                      console.error(
-                        "Transaction commit failed:",
-                        error.message,
-                      );
+                // 10. Save attachment if the manager uploaded one
+                if (req.file) {
+                  const insertAttachment = `
+                    INSERT INTO task_attachments (
+                      task_record_id,
+                      file_name,
+                      stored_name,
+                      file_path
+                    )
+                    VALUES (?, ?, ?, ?)
+                  `;
 
-                      return res.status(500).json({
-                        message: "Unable to save task.",
-                      });
-                    });
-                  }
+                  db.query(
+                    insertAttachment,
+                    [
+                      taskRecordID,
+                      req.file.originalname,
+                      req.file.filename,
+                      req.file.path,
+                    ],
+                    (error) => {
+                      if (error) {
+                        return failTransaction(
+                          "Unable to save task attachment.",
+                          "Attachment insertion failed:",
+                          error,
+                        );
+                      }
 
-                  return res.status(201).json({
-                    message: "Task created successfully!",
-                    task: {
-                      id: taskRecordID,
-                      task_id: finalTaskID,
-                      title: cleanTitle,
-                      team_id: selectedTeam,
-                      assigned_members: employeeIDs,
+                      finishTransaction(taskRecordID, finalTaskID);
                     },
-                  });
-                });
+                  );
+                } else {
+                  finishTransaction(taskRecordID, finalTaskID);
+                }
               });
             });
           },
@@ -411,10 +508,6 @@ const submitWork = (req, res) => {
 // Get Assigned Tasks (Employee)
 // ============================================
 
-// ============================================
-// Get Assigned Tasks (Employee)
-// ============================================
-
 const getMyTasks = (req, res) => {
   // 1. Verify employee session
   if (!req.session.user || req.session.user.role !== "employee") {
@@ -425,7 +518,7 @@ const getMyTasks = (req, res) => {
 
   const employeeID = req.session.user.id;
 
-  // 2. Retrieve assigned tasks, their saved status, and latest submission
+  // 2. Retrieve assigned tasks, attachments, status, and latest submission
   const query = `
     SELECT
       t.id,
@@ -441,7 +534,21 @@ const getMyTasks = (req, res) => {
       sv.id AS submission_version_id,
       sv.file_name AS submission_file_name,
       sv.status AS submission_status,
-      sv.submitted_at
+      sv.submitted_at,
+
+      COALESCE(
+        (
+          SELECT JSON_ARRAYAGG(
+            JSON_OBJECT(
+              'id', a.id,
+              'file_name', a.file_name
+            )
+          )
+          FROM task_attachments a
+          WHERE a.task_record_id = t.id
+        ),
+        JSON_ARRAY()
+      ) AS attachments
 
     FROM tasks t
 
@@ -541,7 +648,6 @@ const returnSubmission = (req, res) => {
         });
       }
 
-      // Update only the submission status
       const updateStatus = `
         UPDATE submission_versions
         SET status = 'Returned for revision'
@@ -590,7 +696,7 @@ const getMyCreatedTasks = (req, res) => {
 
   const managerID = req.session.user.id;
 
-  // 2. Retrieve tasks and their assigned employees
+  // 2. Retrieve tasks, assigned employees, and attachments
   const query = `
     SELECT
       t.id,
@@ -616,7 +722,21 @@ const getMyCreatedTasks = (req, res) => {
           WHERE ta.task_record_id = t.id
         ),
         JSON_ARRAY()
-      ) AS assigned_members
+      ) AS assigned_members,
+
+      COALESCE(
+        (
+          SELECT JSON_ARRAYAGG(
+            JSON_OBJECT(
+              'id', a.id,
+              'file_name', a.file_name
+            )
+          )
+          FROM task_attachments a
+          WHERE a.task_record_id = t.id
+        ),
+        JSON_ARRAY()
+      ) AS attachments
 
     FROM tasks t
     WHERE t.assigned_by = ?
@@ -701,7 +821,6 @@ const getSubmissions = (req, res) => {
 // ============================================
 
 const previewSubmission = (req, res) => {
-  // 1. Verify manager session
   if (!req.session.user || req.session.user.role !== "manager") {
     return res.status(403).json({
       message: "Only managers can preview submissions.",
@@ -711,7 +830,6 @@ const previewSubmission = (req, res) => {
   const managerID = req.session.user.id;
   const { taskId, versionId } = req.params;
 
-  // 2. Verify task ownership and retrieve file
   const query = `
     SELECT sv.file_path, sv.file_name
     FROM submission_versions sv
@@ -745,7 +863,6 @@ const previewSubmission = (req, res) => {
     const file = results[0];
     const extension = path.extname(file.file_name).toLowerCase();
 
-    // 3. Allow only browser-previewable formats
     const allowedTypes = {
       ".pdf": "application/pdf",
       ".png": "image/png",
@@ -761,19 +878,21 @@ const previewSubmission = (req, res) => {
       });
     }
 
-    // 4. Ensure the file is inside the submissions folder
     const uploadDirectory = path.resolve(__dirname, "../uploads/submissions");
 
     const filePath = path.resolve(file.file_path);
     const relativePath = path.relative(uploadDirectory, filePath);
 
-    if (relativePath.startsWith("..") || path.isAbsolute(relativePath)) {
+    if (
+      relativePath === ".." ||
+      relativePath.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(relativePath)
+    ) {
       return res.status(403).json({
         message: "Invalid file location.",
       });
     }
 
-    // 5. Display file inside the browser
     res.setHeader("Content-Type", contentType);
     res.setHeader("Content-Disposition", "inline");
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -791,7 +910,108 @@ const previewSubmission = (req, res) => {
 };
 
 // ============================================
-// Check whether the logged-in user can access a task
+// Download Task Attachment
+// Manager and Assigned Employees
+// ============================================
+
+const downloadTaskAttachment = (req, res) => {
+  if (
+    !req.session.user ||
+    !["manager", "employee"].includes(req.session.user.role)
+  ) {
+    return res.status(403).json({
+      message: "You are not authorized to download this attachment.",
+    });
+  }
+
+  const userID = req.session.user.id;
+  const userRole = req.session.user.role;
+  const { taskId, attachmentId } = req.params;
+
+  let accessCondition = "";
+  const queryValues = [attachmentId, taskId];
+
+  if (userRole === "manager") {
+    accessCondition = "AND t.assigned_by = ?";
+    queryValues.push(userID);
+  } else {
+    accessCondition = `
+      AND EXISTS (
+        SELECT 1
+        FROM task_assignments ta
+        WHERE ta.task_record_id = t.id
+          AND ta.user_id = ?
+      )
+    `;
+
+    queryValues.push(userID);
+  }
+
+  const query = `
+    SELECT
+      a.file_name,
+      a.file_path
+    FROM task_attachments a
+    INNER JOIN tasks t
+      ON t.id = a.task_record_id
+    WHERE a.id = ?
+      AND t.task_id = ?
+      ${accessCondition}
+    LIMIT 1
+  `;
+
+  db.query(query, queryValues, (error, results) => {
+    if (error) {
+      console.error("Attachment lookup failed:", error.message);
+
+      return res.status(500).json({
+        message: "Unable to retrieve task attachment.",
+      });
+    }
+
+    if (results.length === 0) {
+      return res.status(404).json({
+        message: "Attachment not found or access denied.",
+      });
+    }
+
+    const file = results[0];
+
+    const uploadDirectory = path.resolve(
+      __dirname,
+      "../uploads/task-attachments",
+    );
+
+    const filePath = path.resolve(file.file_path);
+    const relativePath = path.relative(uploadDirectory, filePath);
+
+    // Ensure the file is inside the task attachments folder
+    if (
+      relativePath === ".." ||
+      relativePath.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(relativePath)
+    ) {
+      return res.status(403).json({
+        message: "Invalid file location.",
+      });
+    }
+
+    const originalFileName = path.basename(file.file_name.replace(/\\/g, "/"));
+
+    return res.download(filePath, originalFileName, (error) => {
+      if (error && !res.headersSent) {
+        console.error("Attachment download failed:", error.message);
+
+        return res.status(404).json({
+          message: "The task attachment could not be downloaded.",
+        });
+      }
+    });
+  });
+};
+
+// ============================================
+// Check Whether User Can Access a Task
 // ============================================
 
 const findAccessibleTask = (req, callback) => {
@@ -807,6 +1027,7 @@ const findAccessibleTask = (req, callback) => {
       FROM tasks
       WHERE task_id = ? AND assigned_by = ?
     `;
+
     values = [taskId, id];
   } else if (role === "employee") {
     sql = `
@@ -816,13 +1037,14 @@ const findAccessibleTask = (req, callback) => {
         ON ta.task_record_id = t.id
       WHERE t.task_id = ? AND ta.user_id = ?
     `;
+
     values = [taskId, id];
   } else {
     return callback(null, null);
   }
 
-  db.query(sql, values, (err, results) => {
-    if (err) return callback(err);
+  db.query(sql, values, (error, results) => {
+    if (error) return callback(error);
 
     callback(null, results[0] || null);
   });
@@ -842,9 +1064,11 @@ const getTaskComments = (req, res) => {
     });
   }
 
-  findAccessibleTask(req, (err, task) => {
-    if (err) {
-      return res.status(500).json({ message: "Database error." });
+  findAccessibleTask(req, (error, task) => {
+    if (error) {
+      return res.status(500).json({
+        message: "Database error.",
+      });
     }
 
     if (!task) {
@@ -867,14 +1091,14 @@ const getTaskComments = (req, res) => {
       ORDER BY c.created_at ASC, c.id ASC
     `;
 
-    db.query(sql, [task.id], (err, results) => {
-      if (err) {
+    db.query(sql, [task.id], (error, results) => {
+      if (error) {
         return res.status(500).json({
           message: "Failed to retrieve comments.",
         });
       }
 
-      res.json(results);
+      return res.json(results);
     });
   });
 };
@@ -907,9 +1131,11 @@ const createTaskComment = (req, res) => {
     });
   }
 
-  findAccessibleTask(req, (err, task) => {
-    if (err) {
-      return res.status(500).json({ message: "Database error." });
+  findAccessibleTask(req, (error, task) => {
+    if (error) {
+      return res.status(500).json({
+        message: "Database error.",
+      });
     }
 
     if (!task) {
@@ -918,21 +1144,21 @@ const createTaskComment = (req, res) => {
       });
     }
 
-    const userId = req.session.user.id;
+    const userID = req.session.user.id;
 
-    const insertSql = `
+    const insertSQL = `
       INSERT INTO task_comments (task_record_id, user_id, comment)
       VALUES (?, ?, ?)
     `;
 
-    db.query(insertSql, [task.id, userId, comment], (err, result) => {
-      if (err) {
+    db.query(insertSQL, [task.id, userID, comment], (error, result) => {
+      if (error) {
         return res.status(500).json({
           message: "Failed to save comment.",
         });
       }
 
-      const selectSql = `
+      const selectSQL = `
         SELECT
           c.id,
           c.comment,
@@ -945,14 +1171,14 @@ const createTaskComment = (req, res) => {
         WHERE c.id = ?
       `;
 
-      db.query(selectSql, [result.insertId], (err, results) => {
-        if (err) {
+      db.query(selectSQL, [result.insertId], (error, results) => {
+        if (error) {
           return res.status(500).json({
             message: "Comment was saved, but could not be retrieved.",
           });
         }
 
-        res.status(201).json(results[0]);
+        return res.status(201).json(results[0]);
       });
     });
   });
@@ -1043,7 +1269,7 @@ const createTaskProgress = (req, res) => {
 };
 
 // ============================================
-// Get Progress Updates (Manager - View Only)
+// Get Progress Updates (Manager)
 // ============================================
 
 const getTaskProgress = (req, res) => {
@@ -1100,15 +1326,10 @@ const getTaskProgress = (req, res) => {
 };
 
 // ============================================
-// Export Controllers
-// ============================================
-
-// ============================================
 // Download Submission (Manager)
 // ============================================
 
 const downloadSubmission = (req, res) => {
-  // 1. Verify manager session
   if (!req.session.user || req.session.user.role !== "manager") {
     return res.status(403).json({
       message: "Only managers can download submissions.",
@@ -1118,7 +1339,6 @@ const downloadSubmission = (req, res) => {
   const managerID = req.session.user.id;
   const { taskId, versionId } = req.params;
 
-  // 2. Verify task ownership and retrieve file
   const query = `
     SELECT sv.file_path, sv.file_name
     FROM submission_versions sv
@@ -1152,7 +1372,6 @@ const downloadSubmission = (req, res) => {
     const file = results[0];
     const extension = path.extname(file.file_name).toLowerCase();
 
-    // 3. Allow only supported document formats
     const allowedExtensions = [
       ".doc",
       ".docx",
@@ -1168,7 +1387,6 @@ const downloadSubmission = (req, res) => {
       });
     }
 
-    // 4. Verify file location
     const uploadDirectory = path.resolve(__dirname, "../uploads/submissions");
 
     const filePath = path.resolve(file.file_path);
@@ -1184,7 +1402,6 @@ const downloadSubmission = (req, res) => {
       });
     }
 
-    // 5. Download the original file
     const originalFileName = path.basename(file.file_name.replace(/\\/g, "/"));
 
     return res.download(filePath, originalFileName, (error) => {
@@ -1204,7 +1421,6 @@ const downloadSubmission = (req, res) => {
 // ============================================
 
 const updateTaskStatus = (req, res) => {
-  // Verify employee session
   if (!req.session.user || req.session.user.role !== "employee") {
     return res.status(403).json({
       message: "Only employees can update their task status.",
@@ -1212,7 +1428,7 @@ const updateTaskStatus = (req, res) => {
   }
 
   const employeeID = req.session.user.id;
-  const taskId = req.params.taskId;
+  const taskID = req.params.taskId;
   const { status } = req.body;
 
   const allowedStatuses = ["Pending", "In Progress", "Completed"];
@@ -1223,7 +1439,6 @@ const updateTaskStatus = (req, res) => {
     });
   }
 
-  // Find the employee's assignment
   const findAssignmentQuery = `
     SELECT ta.id
     FROM task_assignments ta
@@ -1231,7 +1446,7 @@ const updateTaskStatus = (req, res) => {
     WHERE t.task_id = ? AND ta.user_id = ?
   `;
 
-  db.query(findAssignmentQuery, [taskId, employeeID], (error, results) => {
+  db.query(findAssignmentQuery, [taskID, employeeID], (error, results) => {
     if (error) {
       console.error("Task assignment lookup failed:", error.message);
 
@@ -1246,12 +1461,11 @@ const updateTaskStatus = (req, res) => {
       });
     }
 
-    // Update only this employee's assignment
     const updateQuery = `
-        UPDATE task_assignments
-        SET status = ?
-        WHERE id = ?
-      `;
+      UPDATE task_assignments
+      SET status = ?
+      WHERE id = ?
+    `;
 
     db.query(updateQuery, [status, results[0].id], (updateError) => {
       if (updateError) {
@@ -1274,12 +1488,7 @@ const updateTaskStatus = (req, res) => {
 // Get Manager Dashboard Statistics
 // ============================================
 
-// ============================================
-// Get Manager Dashboard Statistics
-// ============================================
-
 const getTaskStatistics = (req, res) => {
-  // 1. Verify manager session
   if (!req.session.user || req.session.user.role !== "manager") {
     return res.status(403).json({
       message: "Only managers can view task statistics.",
@@ -1288,7 +1497,6 @@ const getTaskStatistics = (req, res) => {
 
   const managerID = req.session.user.id;
 
-  // 2. Calculate task statistics
   const query = `
     SELECT
       COUNT(*) AS total_tasks,
@@ -1357,6 +1565,10 @@ const getTaskStatistics = (req, res) => {
   });
 };
 
+// ============================================
+// Export Controllers
+// ============================================
+
 module.exports = {
   createTask,
   getMyTasks,
@@ -1366,10 +1578,11 @@ module.exports = {
   getSubmissions,
   previewSubmission,
   downloadSubmission,
+  downloadTaskAttachment,
   getTaskComments,
   createTaskComment,
   createTaskProgress,
   getTaskProgress,
   updateTaskStatus,
-  getTaskStatistics, // NEW
+  getTaskStatistics,
 };

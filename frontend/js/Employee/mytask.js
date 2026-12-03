@@ -19,6 +19,9 @@ const modalPriority = document.getElementById("modal-priority");
 
 const modalStatus = document.getElementById("modal-status");
 
+// Manager's task attachments
+const modalTaskAttachments = document.getElementById("modal-task-attachments");
+
 const commentList = document.getElementById("comment-list");
 const commentInput = document.getElementById("comment-input");
 const addComment = document.getElementById("add-comment");
@@ -107,6 +110,57 @@ function renderTasks() {
 }
 
 // ==================================
+// RENDER MANAGER TASK ATTACHMENTS
+// ==================================
+
+function renderTaskAttachments() {
+  if (!modalTaskAttachments || !selectedTask) return;
+
+  modalTaskAttachments.innerHTML = "";
+
+  const attachments = selectedTask.attachments || [];
+
+  if (attachments.length === 0) {
+    const message = document.createElement("p");
+
+    message.textContent = "No files attached to this task.";
+
+    modalTaskAttachments.appendChild(message);
+    return;
+  }
+
+  attachments.forEach((attachment) => {
+    const container = document.createElement("div");
+
+    container.classList.add("employee-task-attachment");
+
+    const fileName = document.createElement("span");
+
+    fileName.classList.add("file-name");
+    fileName.textContent = attachment.file_name;
+
+    const downloadButton = document.createElement("button");
+
+    downloadButton.type = "button";
+    downloadButton.classList.add("download-attachment-btn");
+    downloadButton.textContent = "Download";
+
+    downloadButton.addEventListener("click", () => {
+      const downloadUrl =
+        `/api/tasks/${encodeURIComponent(selectedTask.task_id)}` +
+        `/attachments/${encodeURIComponent(attachment.id)}/download`;
+
+      window.location.href = downloadUrl;
+    });
+
+    container.appendChild(fileName);
+    container.appendChild(downloadButton);
+
+    modalTaskAttachments.appendChild(container);
+  });
+}
+
+// ==================================
 // OPEN TASK MODAL
 // ==================================
 
@@ -132,6 +186,9 @@ function openTaskModal(taskId) {
 
   renderActivity();
   renderSubmission();
+
+  // Display files uploaded by the manager
+  renderTaskAttachments();
 
   taskModal.hidden = false;
   document.body.style.overflow = "hidden";
@@ -496,6 +553,22 @@ async function loadTasks() {
       throw new Error(data.message || "Failed to load tasks.");
     }
 
+    // Parse manager's task attachments
+    const parseAttachments = (attachments) => {
+      if (!attachments) return [];
+
+      if (Array.isArray(attachments)) {
+        return attachments;
+      }
+
+      try {
+        return JSON.parse(attachments);
+      } catch (error) {
+        console.error("Unable to parse task attachments:", error);
+        return [];
+      }
+    };
+
     tasks = data.tasks.map((task) => ({
       ...task,
 
@@ -505,6 +578,9 @@ async function loadTasks() {
       team: `Team ${task.team_id}`,
 
       comments: [],
+
+      // Manager's uploaded task attachments
+      attachments: parseAttachments(task.attachments),
 
       // Read the latest submission information from MySQL
       submission: {

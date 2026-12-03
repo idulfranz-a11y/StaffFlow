@@ -19,13 +19,17 @@
         <div class="topcircle"></div>
 
         <a href="manager.html">
-          <img class="stafflow" src="../../image/icon.png" alt="Icon"
-        /></a>
+          <img class="stafflow" src="../../image/icon.png" alt="Icon" />
+        </a>
+
         <h1 id="StaffFlow" class="stafflow">StaffFlow</h1>
       </div>
+
       <label id="menu">Menu</label>
+
       <nav id="side-nav">
         <div class="box-hover"></div>
+
         <a href="manager.html">
           <i data-lucide="house"></i>
           <span>Home</span>
@@ -51,16 +55,20 @@
           <span>Leave Workspace</span>
         </button>
       </nav>
+
       <dialog id="logout-button">
         <div class="box-logout">
           <div class="logout-border">
             <i data-lucide="log-out"></i>
           </div>
+
           <h3>Log out of StaffFlow?</h3>
+
           <p>
             Are you sure do you want to log out? You'll need to sign in again to
             view your work.
           </p>
+
           <div class="choices">
             <button type="button" id="yes-btn">Yes</button>
             <button type="button" id="no-btn">No</button>
@@ -68,22 +76,28 @@
         </div>
       </dialog>
     </div>
+
+    <!-- TOPBAR -->
     <div class="topbar">
       <div class="greetings">
         <strong>Home</strong>
         <p>MANAGER WORKSPACE</p>
       </div>
+
       <div class="right-side-section">
         <input type="search" placeholder="Search Tasks Or Teams" />
+
         <div class="border-ni-ambot-basta-ari-lang-sa-ni">
           <button class="notif-btn" type="button">
             <i data-lucide="bell-ring"></i>
           </button>
         </div>
+
         <div class="account-section-topbar">
           <div class="circle-sa-icon">
             <i class="account-user" data-lucide="user"></i>
           </div>
+
           <div class="label-sa-account">
             <p class="Employename" id="account-name-topbar">Franz Ryle Idul</p>
             <p class="account-role" id="role-name-topbar">Manager</p>
@@ -91,6 +105,8 @@
         </div>
       </div>
     </div>
+
+    <!-- MAIN CONTENT -->
     <main class="main-myteam">
       <div class="main-box-myTask">
         <div class="mytask-box-top">
@@ -119,6 +135,10 @@
         </div>
       </div>
 
+      <!-- =========================================
+           CREATE TASK MODAL
+      ========================================== -->
+
       <dialog id="task-dialog" class="task-dialog">
         <div class="header-sa-dialog">
           <div class="border-icon-dialog">
@@ -126,14 +146,17 @@
           </div>
 
           <h1>Create Task</h1>
+
           <button type="button" id="close-task" class="close-task">
             &times;
           </button>
         </div>
+
         <form id="create-task-form" class="fill-upare">
           <div class="fill-up-area">
             <div class="task-title">
               <label for="title">Task Title</label>
+
               <input
                 type="text"
                 id="title"
@@ -145,6 +168,7 @@
 
             <div class="description-box-mytask">
               <label for="description">Description</label>
+
               <textarea
                 id="description"
                 name="description"
@@ -153,9 +177,11 @@
             </div>
           </div>
 
+          <!-- TEAM ASSIGNMENT -->
           <div class="assigning-area">
             <div class="task-field">
               <label for="team">Team</label>
+
               <select id="team" name="team">
                 <option value="">Select Team</option>
               </select>
@@ -171,6 +197,7 @@
 
             <div class="task-field">
               <label for="priority">Priority</label>
+
               <select name="priority" id="priority">
                 <option value="Low">Low</option>
                 <option value="Medium" selected>Medium</option>
@@ -180,26 +207,43 @@
 
             <div class="task-field">
               <label for="deadline">Due Date</label>
+
               <input type="date" id="deadline" name="deadline" required />
             </div>
           </div>
+
+          <!-- FILE ATTACHMENT -->
           <div class="attach-file-area">
-            <label for="">
-              <b>File Attachment</b> <span>(optional)</span></label
-            >
+            <label for="input-file">
+              <b>File Attachment</b>
+              <span>(optional)</span>
+            </label>
+
             <div class="box-sa-file">
-              <input id="input-file" type="file" />
-              <button type="button">remove</button>
+              <input
+                id="input-file"
+                name="attachment"
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+              />
+
+              <button type="button" id="remove-file">Remove</button>
             </div>
           </div>
+
+          <!-- CREATE BUTTON -->
           <div class="task-dialog-footer">
             <button type="submit" id="create-task-btn">Create Task</button>
           </div>
         </form>
       </dialog>
 
+      <!-- =========================================
+           TASK DETAILS MODAL
+      ========================================== -->
+
       <dialog id="task-details-dialog" class="task-details-dialog">
-        <!-- Header -->
+        <!-- HEADER -->
         <div class="details-header">
           <div>
             <h2>Task Details</h2>
@@ -209,8 +253,8 @@
           <button type="button" id="close-details">&times;</button>
         </div>
 
-        <!-- Task Information -->
         <div class="details-content">
+          <!-- TASK INFORMATION -->
           <section class="details-section">
             <h3>Task Information</h3>
 
@@ -238,21 +282,23 @@
             </div>
           </section>
 
-          <!-- Assignees -->
+          <!-- ASSIGNEES -->
           <section class="details-section">
             <h3>Assignees</h3>
+
             <div id="details-assignees"></div>
           </section>
 
-          <!-- Attached File -->
+          <!-- ATTACHED FILE -->
           <section class="details-section">
             <h3>Attached File</h3>
+
             <div id="details-attachments">
-              <p>No attached files.</p>
+              <p class="details-empty">No attached files.</p>
             </div>
           </section>
 
-          <!-- Feedback and Comments -->
+          <!-- FEEDBACK AND COMMENTS -->
           <section class="details-section">
             <h3>Feedback / Comments</h3>
 
@@ -269,7 +315,7 @@
             </form>
           </section>
 
-          <!-- Submitted Work -->
+          <!-- SUBMITTED WORK -->
           <section class="details-section submitted-work-section">
             <h3>Submitted Work</h3>
 
@@ -278,13 +324,16 @@
         </div>
       </dialog>
     </main>
+
+    <!-- SCRIPTS -->
     <script>
       lucide.createIcons();
     </script>
-    <script src="../../js/manager.js"></script>
+
+    <script src="../../js/Manager/manager.js"></script>
     <script src="../../js/hover.js"></script>
     <script src="../../js/logout.js"></script>
-    <script src="../../js/task.js"></script>
+    <script src="../../js/Manager/task.js"></script>
     <script src="../../js/settings.js"></script>
     <script src="../../js/topbar.js"></script>
   </body>

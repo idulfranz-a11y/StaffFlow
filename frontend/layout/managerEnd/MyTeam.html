@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="../../css/format.css" />
     <link rel="stylesheet" href="../../css/hover.css" />
     <link rel="stylesheet" href="../../css/managerFT.css" />
+    <link rel="stylesheet" href="../../css/mqM.css" />
     <link rel="icon" href="../../image/icon.png" />
     <title>StaffFlow</title>
 
@@ -19,10 +20,11 @@
         <div class="topcircle"></div>
 
         <a href="manager.html">
-          <img class="stafflow" src="../../image/icon.png" alt="Icon"
-        /></a>
+          <img class="stafflow" src="../../image/icon.png" alt="Icon" />
+        </a>
         <h1 id="StaffFlow" class="stafflow">StaffFlow</h1>
       </div>
+
       <label id="menu">Menu</label>
       <nav id="side-nav">
         <div class="box-hover"></div>
@@ -51,6 +53,7 @@
           <span>Leave Workspace</span>
         </button>
       </nav>
+
       <dialog id="logout-button">
         <div class="box-logout">
           <div class="logout-border">
@@ -68,11 +71,13 @@
         </div>
       </dialog>
     </div>
+
     <div class="topbar">
       <div class="greetings">
         <strong>Home</strong>
         <p>MANAGER WORKSPACE</p>
       </div>
+
       <div class="right-side-section">
         <input type="search" placeholder="Search Tasks Or Teams" />
         <div class="border-ni-ambot-basta-ari-lang-sa-ni">
@@ -80,6 +85,7 @@
             <i data-lucide="bell-ring"></i>
           </button>
         </div>
+
         <div class="account-section-topbar">
           <div class="circle-sa-icon">
             <i class="account-user" data-lucide="user"></i>
@@ -91,6 +97,7 @@
         </div>
       </div>
     </div>
+
     <main class="main-myteam">
       <div class="boxteam">
         <div class="info-generate">
@@ -102,26 +109,26 @@
             Create a team and share its unique access code so members can join!
           </p>
         </div>
+
         <div class="generate-input">
           <label id="teamlabel" for="team-name">Team name</label>
-
           <input
             type="text"
             id="team-name"
             placeholder="e.g. Operation Team"
             maxlength="30"
           />
-
           <button type="button" id="generate-btn">Generate Code</button>
         </div>
       </div>
+
       <div class="myteam-header">
         <h1>Teams Created By You</h1>
-
         <p><span class="total-team-value">0</span> Total Teams</p>
       </div>
 
       <ul id="team-list" class="team-list"></ul>
+
       <div class="pagination-border">
         <div class="pagination">
           <button id="prev-page" type="button">
@@ -136,6 +143,7 @@
         </div>
       </div>
 
+      <!-- TEAM TEMPLATE -->
       <template id="team-template">
         <li class="team-card">
           <div class="template-box">
@@ -149,14 +157,18 @@
 
             <div class="team-actions">
               <button type="button" class="btn-copy">Copy code</button>
+
               <button type="button" class="btn-delete">
                 <i data-lucide="trash-2"></i>
               </button>
-              <a class="btn-details" href="#">Team details</a>
+
+              <button type="button" class="btn-details">Team details</button>
             </div>
           </div>
         </li>
       </template>
+
+      <!-- DELETE TEAM MODAL -->
       <dialog id="delete-modal" class="delete-modal">
         <div class="delete-content">
           <div class="delete-icon">
@@ -176,6 +188,8 @@
           </div>
         </div>
       </dialog>
+
+      <!-- COPY CODE MODAL -->
       <dialog id="copy-modal" class="copy-modal">
         <div class="copy-content">
           <div class="success-icon">
@@ -189,6 +203,78 @@
           <button type="button" id="okay-copy">Okay</button>
         </div>
       </dialog>
+
+      <!-- =========================================
+           TEAM DETAILS MODAL
+      ========================================== -->
+      <dialog id="team-details-modal" class="team-details-modal">
+        <div class="team-details-content">
+          <div class="team-details-header">
+            <div>
+              <h2 id="details-team-name">Team Name</h2>
+              <p>Team Information</p>
+            </div>
+
+            <button type="button" id="close-team-details">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+
+          <div class="team-details-info">
+            <div>
+              <span>Access Code</span>
+              <strong id="details-access-code">TEAM-00000</strong>
+            </div>
+
+            <div>
+              <span>Created By</span>
+              <strong id="details-manager-name">Manager Name</strong>
+            </div>
+          </div>
+
+          <div class="details-employees-section">
+            <div class="details-employees-header">
+              <h3>Team Members</h3>
+              <span id="details-employee-count">0 Employees</span>
+            </div>
+
+            <div id="details-employee-list" class="details-employee-list"></div>
+
+            <p id="no-team-employees" hidden>
+              No employees have joined this team yet.
+            </p>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- =========================================
+           REMOVE EMPLOYEE CONFIRMATION MODAL
+      ========================================== -->
+      <dialog id="remove-employee-modal" class="remove-employee-modal">
+        <div class="remove-employee-content">
+          <div class="remove-employee-icon">
+            <i data-lucide="user-minus"></i>
+          </div>
+
+          <h3>Remove Employee?</h3>
+
+          <p>
+            Are you sure you want to remove
+            <strong id="remove-employee-name">this employee</strong>
+            from your team?
+          </p>
+
+          <p class="remove-warning">
+            Their account and existing task history will remain preserved.
+          </p>
+
+          <div class="remove-employee-actions">
+            <button type="button" id="cancel-remove-employee">Cancel</button>
+
+            <button type="button" id="confirm-remove-employee">Remove</button>
+          </div>
+        </div>
+      </dialog>
     </main>
 
     <script src="../../js/hover.js"></script>
@@ -196,6 +282,7 @@
     <script src="../../js/logout.js"></script>
     <script src="../../js/settings.js"></script>
     <script src="../../js/topbar.js"></script>
+
     <script>
       lucide.createIcons();
     </script>

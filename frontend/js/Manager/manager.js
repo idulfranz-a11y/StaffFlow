@@ -25,6 +25,35 @@ if (teamList) {
   const copyModal = document.getElementById("copy-modal");
   const okayCopyBtn = document.getElementById("okay-copy");
 
+  // ---------- Team Details Modal Elements ----------
+  const teamDetailsModal = document.getElementById("team-details-modal");
+  const closeTeamDetailsBtn = document.getElementById("close-team-details");
+
+  const detailsTeamName = document.getElementById("details-team-name");
+  const detailsAccessCode = document.getElementById("details-access-code");
+  const detailsManagerName = document.getElementById("details-manager-name");
+
+  const detailsEmployeeList = document.getElementById("details-employee-list");
+
+  const detailsEmployeeCount = document.getElementById(
+    "details-employee-count",
+  );
+
+  const noTeamEmployees = document.getElementById("no-team-employees");
+
+  // ---------- Remove Employee Modal Elements ----------
+  const removeEmployeeModal = document.getElementById("remove-employee-modal");
+
+  const removeEmployeeName = document.getElementById("remove-employee-name");
+
+  const cancelRemoveEmployeeBtn = document.getElementById(
+    "cancel-remove-employee",
+  );
+
+  const confirmRemoveEmployeeBtn = document.getElementById(
+    "confirm-remove-employee",
+  );
+
   // ---------- Recent Teams Elements ----------
   const recentTeamList = document.getElementById("recent-team-list");
   const recentTeamTemplate = document.getElementById("recent-team-template");
@@ -36,8 +65,11 @@ if (teamList) {
 
   // ---------- Settings ----------
   const teamsPerPage = 3;
+
   let currentPage = 1;
   let selectedTeamId = null;
+  let selectedEmployeeId = null;
+  let selectedEmployeeName = "";
 
   // ---------- Data ----------
   let teams = [];
@@ -156,8 +188,8 @@ if (teamList) {
         delBtn.dataset.id = team.id;
         delBtn.setAttribute("aria-label", "Delete " + team.name);
 
-        card.querySelector(".btn-details").href =
-          "team-details.html?id=" + team.id;
+        // Team Details Button
+        card.querySelector(".btn-details").dataset.id = team.id;
 
         teamList.appendChild(card);
       });
@@ -181,7 +213,6 @@ if (teamList) {
 
     recentTeamList.innerHTML = "";
 
-    // Get the latest 3 teams
     const recentTeams = teams.slice(0, 3);
 
     if (recentTeams.length === 0) {
@@ -212,6 +243,177 @@ if (teamList) {
     if (window.lucide) {
       lucide.createIcons();
     }
+  }
+
+  // ============================================
+  // Load Team Details
+  // ============================================
+
+  async function openTeamDetails(teamId) {
+    try {
+      selectedTeamId = Number(teamId);
+
+      const response = await fetch(`/api/teams/${teamId}/details`);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to load team details.");
+      }
+
+      const team = data.team;
+      const manager = data.manager;
+      const employees = data.employees || [];
+
+      // Display team information
+      detailsTeamName.textContent = team.name;
+      detailsAccessCode.textContent = team.access_code;
+      detailsManagerName.textContent = manager.name;
+
+      // Display employee count
+      detailsEmployeeCount.textContent =
+        employees.length +
+        (employees.length === 1 ? " Employee" : " Employees");
+
+      // Clear previous employee list
+      detailsEmployeeList.innerHTML = "";
+
+      if (employees.length === 0) {
+        noTeamEmployees.hidden = false;
+      } else {
+        noTeamEmployees.hidden = true;
+
+        employees.forEach((employee) => {
+          const employeeRow = document.createElement("div");
+          employeeRow.className = "details-employee-row";
+
+          const employeeInfo = document.createElement("div");
+          employeeInfo.className = "details-employee-info";
+
+          const employeeName = document.createElement("span");
+          employeeName.className = "details-employee-name";
+          employeeName.textContent = employee.name;
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "btn-remove-employee";
+          removeBtn.textContent = "Remove";
+          removeBtn.dataset.id = employee.id;
+          removeBtn.dataset.name = employee.name;
+
+          employeeInfo.appendChild(employeeName);
+
+          employeeRow.appendChild(employeeInfo);
+          employeeRow.appendChild(removeBtn);
+
+          detailsEmployeeList.appendChild(employeeRow);
+        });
+      }
+
+      if (!teamDetailsModal.open) {
+        teamDetailsModal.showModal();
+      }
+    } catch (error) {
+      console.error("Loading team details failed:", error);
+      alert(error.message || "Unable to load team details.");
+    }
+  }
+
+  // ============================================
+  // Open Remove Employee Confirmation
+  // ============================================
+
+  if (detailsEmployeeList) {
+    detailsEmployeeList.addEventListener("click", (e) => {
+      const removeBtn = e.target.closest(".btn-remove-employee");
+
+      if (!removeBtn) return;
+
+      selectedEmployeeId = Number(removeBtn.dataset.id);
+      selectedEmployeeName = removeBtn.dataset.name;
+
+      removeEmployeeName.textContent = selectedEmployeeName;
+
+      removeEmployeeModal.showModal();
+    });
+  }
+
+  // ============================================
+  // Cancel Remove Employee
+  // ============================================
+
+  if (cancelRemoveEmployeeBtn && removeEmployeeModal) {
+    cancelRemoveEmployeeBtn.addEventListener("click", () => {
+      selectedEmployeeId = null;
+      selectedEmployeeName = "";
+
+      removeEmployeeModal.close();
+    });
+  }
+
+  // ============================================
+  // Confirm Remove Employee
+  // ============================================
+
+  if (confirmRemoveEmployeeBtn && removeEmployeeModal) {
+    confirmRemoveEmployeeBtn.addEventListener("click", async () => {
+      if (!selectedTeamId || !selectedEmployeeId) {
+        alert("No employee selected.");
+        return;
+      }
+
+      const teamId = selectedTeamId;
+      const employeeId = selectedEmployeeId;
+
+      try {
+        confirmRemoveEmployeeBtn.disabled = true;
+        confirmRemoveEmployeeBtn.textContent = "Removing...";
+
+        const response = await fetch(
+          `/api/teams/${teamId}/members/${employeeId}`,
+          {
+            method: "DELETE",
+          },
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Unable to remove employee.");
+        }
+
+        // Close confirmation modal
+        removeEmployeeModal.close();
+
+        // Clear selected employee
+        selectedEmployeeId = null;
+        selectedEmployeeName = "";
+
+        // Refresh team details and employee count
+        await openTeamDetails(teamId);
+
+        // Refresh team cards and member counts
+        await loadTeams();
+
+        alert("Employee successfully removed from the team.");
+      } catch (error) {
+        console.error("Removing employee failed:", error);
+        alert(error.message || "Unable to remove employee.");
+      } finally {
+        confirmRemoveEmployeeBtn.disabled = false;
+        confirmRemoveEmployeeBtn.textContent = "Remove";
+      }
+    });
+  }
+
+  // ============================================
+  // Close Team Details Modal
+  // ============================================
+
+  if (closeTeamDetailsBtn && teamDetailsModal) {
+    closeTeamDetailsBtn.addEventListener("click", () => {
+      teamDetailsModal.close();
+      selectedTeamId = null;
+    });
   }
 
   // ============================================
@@ -268,7 +470,6 @@ if (teamList) {
         throw new Error("The server did not return the created team.");
       }
 
-      // Format the team data before adding it
       const newTeam = formatTeam(data.team);
 
       teams.unshift(newTeam);
@@ -277,9 +478,6 @@ if (teamList) {
       currentPage = 1;
 
       renderTeams();
-
-      // No success alert here.
-      // The new team card confirms successful creation.
     } catch (error) {
       console.error("Creating team failed:", error);
       alert(error.message || "Unable to create team.");
@@ -309,12 +507,13 @@ if (teamList) {
   }
 
   // ============================================
-  // Copy Team Code and Open Delete Modal
+  // Team Card Actions
   // ============================================
 
   teamList.addEventListener("click", (e) => {
     const copy = e.target.closest(".btn-copy");
     const del = e.target.closest(".btn-delete");
+    const details = e.target.closest(".btn-details");
 
     // Copy team code
     if (copy) {
@@ -328,6 +527,8 @@ if (teamList) {
         .catch(() => {
           alert("Unable to copy team code.");
         });
+
+      return;
     }
 
     // Open delete confirmation modal
@@ -337,6 +538,13 @@ if (teamList) {
       if (deleteModal) {
         deleteModal.showModal();
       }
+
+      return;
+    }
+
+    // Open team details modal
+    if (details) {
+      openTeamDetails(details.dataset.id);
     }
   });
 
@@ -362,15 +570,48 @@ if (teamList) {
   }
 
   // ============================================
-  // Delete Confirmation (Not Connected Yet)
+  // Archive Team Confirmation
   // ============================================
 
   if (confirmDeleteBtn && deleteModal) {
-    confirmDeleteBtn.addEventListener("click", () => {
-      alert("Team deletion will be connected to MySQL in the next step.");
+    confirmDeleteBtn.addEventListener("click", async () => {
+      if (!selectedTeamId) {
+        alert("No team selected.");
+        return;
+      }
 
-      selectedTeamId = null;
-      deleteModal.close();
+      try {
+        confirmDeleteBtn.disabled = true;
+        confirmDeleteBtn.textContent = "Archiving...";
+
+        const response = await fetch(`/api/teams/${selectedTeamId}/archive`, {
+          method: "PATCH",
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Unable to archive team.");
+        }
+
+        teams = teams.filter((team) => team.id !== selectedTeamId);
+
+        selectedTeamId = null;
+
+        deleteModal.close();
+
+        currentPage = Math.min(currentPage, getTotalPages());
+
+        renderTeams();
+
+        alert("Team archived successfully. All records have been preserved.");
+      } catch (error) {
+        console.error("Archiving team failed:", error);
+        alert(error.message || "Unable to archive team.");
+      } finally {
+        confirmDeleteBtn.disabled = false;
+        confirmDeleteBtn.textContent = "Delete";
+      }
     });
   }
 

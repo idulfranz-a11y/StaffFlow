@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="../../css/format.css" />
     <link rel="stylesheet" href="../../css/hover.css" />
     <link rel="stylesheet" href="../../css/employeeFT.css" />
+    <link rel="stylesheet" href="../../css/mqA.css" />
     <link rel="icon" href="../../image/icon.png" />
     <title>StaffFlow</title>
 
@@ -19,13 +20,16 @@
         <div class="topcircle"></div>
 
         <a href="myTeam.html">
-          <img class="stafflow" src="../../image/icon.png" alt="Icon"
-        /></a>
+          <img class="stafflow" src="../../image/icon.png" alt="Icon" />
+        </a>
         <h1 id="StaffFlow" class="stafflow">StaffFlow</h1>
       </div>
+
       <label id="menu">Menu</label>
+
       <nav id="side-nav">
         <div class="box-hover"></div>
+
         <a href="employedash.html">
           <i data-lucide="house"></i>
           <span>Home</span>
@@ -51,16 +55,21 @@
           <span>Leave Workspace</span>
         </button>
       </nav>
+
+      <!-- LOGOUT MODAL -->
       <dialog id="logout-button">
         <div class="box-logout">
           <div class="logout-border">
             <i data-lucide="log-out"></i>
           </div>
+
           <h3>Log out of StaffFlow?</h3>
+
           <p>
             Are you sure do you want to log out? You'll need to sign in again to
             view your work.
           </p>
+
           <div class="choices">
             <button type="button" id="yes-btn">Yes</button>
             <button type="button" id="no-btn">No</button>
@@ -68,41 +77,53 @@
         </div>
       </dialog>
     </div>
+
+    <!-- TOPBAR -->
     <div class="topbar">
       <div class="greetings">
         <strong>Team</strong>
         <p>EMPLOYEE WORKSPACE</p>
       </div>
+
       <div class="right-side-section">
         <input type="search" placeholder="Search Tasks Or Teams" />
+
         <div class="border-ni-ambot-basta-ari-lang-sa-ni">
           <button class="notif-btn" type="button">
             <i data-lucide="bell-ring"></i>
           </button>
         </div>
+
         <div class="account-section-topbar">
           <div class="circle-sa-icon">
             <i class="account-user" data-lucide="user"></i>
           </div>
+
           <div class="label-sa-account">
             <p class="Employename" id="account-name-topbar">Franz Ryle Idul</p>
-            <p class="account-role" id="role-name-topbar">Manager</p>
+            <p class="account-role" id="role-name-topbar">Employee</p>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- MAIN CONTENT -->
     <main class="main-myteam" id="teamsiya">
+      <!-- JOIN TEAM SECTION -->
       <div class="box-join-team">
         <div class="header-join-team">
           <h1>Join Your Team</h1>
           <p>Enter the team code provided by your manager</p>
+
           <div class="border-sa-econ">
             <i data-lucide="key"></i>
           </div>
         </div>
+
         <div class="lower-part">
           <div class="ambotlang">
-            <label for="team code">Team code</label>
+            <label for="team-code">Team code</label>
+
             <input
               type="text"
               id="team-code"
@@ -110,33 +131,54 @@
               autocomplete="off"
             />
           </div>
+
           <p>Enter a team code (e.g., TEAM-17686).</p>
+
           <button id="join-btn" type="button">Join Team</button>
+
           <p id="join-message" role="status"></p>
         </div>
+
         <div class="instructions">
           <h2>HOW IT WORKS</h2>
+
           <p id="t1"><span>1</span> Ask your manager for the team code</p>
+
           <p id="t2"><span>2</span> Type in the box above</p>
+
           <p id="t3"><span>3</span> Your team and manager appears here</p>
         </div>
       </div>
+
+      <!-- CURRENT TEAM SECTION -->
       <div class="box-team">
         <div class="header-current-team">
           <p id="current">Current Team</p>
-          <h1>Team 1</h1>
+
+          <!-- Team name -->
+          <h1 id="current-team-name">Team 1</h1>
+
+          <!-- Manager name -->
+          <p id="current-team-manager">Managed by: Manager Name</p>
 
           <div class="icon-area">
             <i data-lucide="users"></i>
             <span id="member-count">0</span>
             <p>Members</p>
           </div>
+
+          <!-- LEAVE TEAM BUTTON -->
+          <button type="button" id="leave-team-btn">
+            <i data-lucide="log-out"></i>
+            <span>Leave Team</span>
+          </button>
         </div>
 
+        <!-- TEAM MEMBERS -->
         <div class="team-members-section">
           <div class="team-members-header">
             <h3>Team members</h3>
-            <span>0</span>
+            <span id="team-member-count">0</span>
           </div>
 
           <div class="team-members-list" id="member-list">
@@ -154,13 +196,38 @@
         </div>
       </div>
     </main>
-    <script>
-      lucide.createIcons();
-    </script>
+
+    <!-- LEAVE TEAM CONFIRMATION MODAL -->
+    <dialog id="leave-team-modal">
+      <div class="leave-team-content">
+        <div class="leave-team-icon">
+          <i data-lucide="log-out"></i>
+        </div>
+
+        <h3>Leave This Team?</h3>
+
+        <p>
+          Are you sure you want to leave this team? You will lose access to this
+          team's workspace and its members.
+        </p>
+
+        <div class="leave-team-actions">
+          <button type="button" id="cancel-leave-team">Cancel</button>
+
+          <button type="button" id="confirm-leave-team">Leave Team</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- SCRIPTS -->
     <script src="../../js/hover.js"></script>
     <script src="../../js/Employee/jointeam.js"></script>
     <script src="../../js/logout.js"></script>
     <script src="../../js/settings.js"></script>
     <script src="../../js/topbar.js"></script>
+
+    <script>
+      lucide.createIcons();
+    </script>
   </body>
 </html>

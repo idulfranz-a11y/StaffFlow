@@ -2009,3 +2009,358 @@ body.dark-mode .main-myteam {
     font-size: 21px;
   }
 }
+
+/* =========================================
+   TEAM DETAILS MODAL
+========================================= */
+
+.team-details-modal {
+  font-family: "Inter", system-ui, sans-serif;
+
+  width: min(550px, 92%);
+  max-height: 85vh;
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  background: #edf4ee;
+  color: #183e36;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.team-details-modal::backdrop,
+.remove-employee-modal::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.team-details-content {
+  max-height: 85vh;
+  padding: 25px;
+  overflow-y: auto;
+}
+
+/* HEADER */
+
+.team-details-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.team-details-header h2 {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #183e36;
+}
+
+.team-details-header p {
+  margin: 5px 0 0;
+  color: #718078;
+  font-size: 13px;
+}
+
+#close-team-details {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: #d8e2da;
+  color: #183e36;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#close-team-details:hover {
+  background: #c4d4c8;
+  transform: rotate(90deg);
+}
+
+/* TEAM INFORMATION */
+
+.team-details-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.team-details-info > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #d5e2d7;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.team-details-info span {
+  color: #7b8980;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.team-details-info strong {
+  color: #183e36;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* EMPLOYEE LIST */
+
+.details-employees-section {
+  margin-top: 10px;
+}
+
+.details-employees-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.details-employees-header h3 {
+  margin: 0;
+  color: #183e36;
+  font-family: "Poppins", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#details-employee-count {
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #d8e8db;
+  color: #315d45;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.details-employee-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* EMPLOYEE ROW */
+
+.details-employee-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1px solid #dce7de;
+  border-radius: 11px;
+  background: #ffffff;
+  transition: 0.2s ease;
+}
+
+.details-employee-row:hover {
+  border-color: #a8c3ad;
+  background: #f8fbf8;
+}
+
+.details-employee-info {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+
+.details-employee-name {
+  color: #294b3e;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* REMOVE BUTTON */
+
+.btn-remove-employee {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid #e7b9b9;
+  border-radius: 7px;
+  background: #fff5f5;
+  color: #bd4141;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.btn-remove-employee:hover {
+  background: #bd4141;
+  border-color: #bd4141;
+  color: #ffffff;
+}
+
+/* EMPTY EMPLOYEE MESSAGE */
+
+#no-team-employees {
+  margin: 0;
+  padding: 25px 15px;
+  border: 1px dashed #c5d5c8;
+  border-radius: 10px;
+  color: #78877d;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* =========================================
+   REMOVE EMPLOYEE CONFIRMATION MODAL
+========================================= */
+
+.remove-employee-modal {
+  width: min(400px, 90%);
+  padding: 0;
+  border: none;
+  border-radius: 17px;
+  background: #edf4ee;
+  color: #183e36;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+}
+
+.remove-employee-content {
+  padding: 30px 25px;
+  text-align: center;
+}
+
+/* ICON */
+
+.remove-employee-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 17px;
+  border-radius: 50%;
+  background: #fce5e5;
+  color: #bd4141;
+}
+
+.remove-employee-icon i {
+  width: 25px;
+  height: 25px;
+}
+
+/* TEXT */
+
+.remove-employee-content h3 {
+  margin: 0 0 10px;
+  color: #183e36;
+  font-family: "Poppins", sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.remove-employee-content > p {
+  margin: 0 auto 12px;
+  max-width: 300px;
+  color: #68786e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#remove-employee-name {
+  color: #183e36;
+  font-weight: 700;
+}
+
+.remove-employee-content .remove-warning {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #fff4e5;
+  color: #986c32;
+  font-size: 11px;
+}
+
+/* ACTION BUTTONS */
+
+.remove-employee-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.remove-employee-actions button {
+  min-width: 105px;
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#cancel-remove-employee {
+  border: 1px solid #cbd9ce;
+  background: #ffffff;
+  color: #456052;
+}
+
+#cancel-remove-employee:hover {
+  background: #dce8de;
+}
+
+#confirm-remove-employee {
+  border: 1px solid #bd4141;
+  background: #bd4141;
+  color: #ffffff;
+}
+
+#confirm-remove-employee:hover {
+  border-color: #a83232;
+  background: #a83232;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media screen and (max-width: 500px) {
+  .team-details-content {
+    padding: 20px 16px;
+  }
+
+  .team-details-header h2 {
+    font-size: 19px;
+  }
+
+  .team-details-info {
+    grid-template-columns: 1fr;
+  }
+
+  .details-employee-row {
+    padding: 11px;
+  }
+
+  .details-employee-name {
+    font-size: 12px;
+  }
+
+  .btn-remove-employee {
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+
+  .remove-employee-content {
+    padding: 25px 18px;
+  }
+}

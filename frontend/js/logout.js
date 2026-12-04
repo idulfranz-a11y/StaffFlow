@@ -24,6 +24,7 @@ noButton.addEventListener("click", () => {
 yesButton.addEventListener("click", async () => {
   yesButton.disabled = true;
   console.log("YES BUTTON CLICKED");
+
   try {
     const response = await fetch("/api/logout", {
       method: "POST",
@@ -37,7 +38,13 @@ yesButton.addEventListener("click", async () => {
       return;
     }
 
-    window.location.href = "/LogIn.html";
+    // Redirect depending on screen size
+    // Redirect depending on screen size
+    if (window.innerWidth <= 600) {
+      window.location.href = "/mobileLogIn/LogInM.html";
+    } else {
+      window.location.href = "/LogIn.html";
+    }
   } catch (error) {
     console.error("Logout error:", error);
     alert("Unable to connect to the server.");

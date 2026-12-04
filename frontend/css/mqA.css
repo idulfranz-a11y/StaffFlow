@@ -1,201 +1,662 @@
-/* ============================================
-   mqA.css – Admin dashboard responsive styles
-   ============================================ */
-
-/* ---------- ≤1600px: switch from absolute to fluid ---------- */
-@media (max-width: 1600px) {
-  /* Stat cards */
-  .dashboard-cards {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
-    margin-bottom: 28px;
+/* =========================================================
+   StaffFlow - Employee mobile layout
+   Load this file LAST on every page:
+   <link rel="stylesheet" href="../../css/mobile.css" />
+   ========================================================= */
+@media screen and (max-width: 768px) {
+  /* ---------- PAGE SHELL ---------- */
+  body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "topbar"
+      "main";
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
   }
 
-  .box,
-  #box1,
-  #box2,
-  #box3,
-  #box4 {
+  main {
+    min-height: 0;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- SIDEBAR -> BOTTOM TAB BAR ---------- */
+  #sideBar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    background-color: #183e36;
+  }
+
+  #sideBar .logo,
+  #sideBar #menu,
+  #sideBar .box-hover {
+    display: none;
+  }
+
+  #sideBar #side-nav {
     position: static;
+    top: auto;
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 0;
+    padding: 6px 8px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  #sideBar #side-nav a,
+  #sideBar #log-out {
+    position: static;
+    flex: 1 1 0;
+    min-width: 0;
     width: auto;
     height: auto;
-    min-height: 150px;
+    margin: 0;
+    padding: 6px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    border-radius: 0;
+    color: #c9ded4;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  /* icon sits in a pill, the pill lights up for the current page */
+  #sideBar #side-nav a svg,
+  #sideBar #log-out svg {
+    width: 52px;
+    height: 30px;
+    padding: 4px 15px;
     box-sizing: border-box;
-    padding: 22px;
+    border-radius: 15px;
+  }
+
+  #sideBar #side-nav a[aria-current="page"] {
+    color: #ffffff;
+    font-weight: 600;
+  }
+  #sideBar #side-nav a[aria-current="page"] svg {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  /* log-out becomes an icon-only 5th tab (label stays for screen readers) */
+  #sideBar #log-out {
+    color: #f3b8b1;
+  }
+  #sideBar #log-out span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  #sideBar #log-out svg {
+    height: 30px;
+  }
+
+  /* ---------- LOG-OUT DIALOG ---------- */
+  #logout-button {
+    width: min(360px, calc(100% - 32px));
+    height: auto;
+    padding: 24px 20px;
+    box-sizing: border-box;
+  }
+  .box-logout {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+  .logout-border,
+  .box-logout h3 {
+    position: static;
+    margin: 0;
+  }
+  .box-logout h3 {
+    font-size: 22px;
+  }
+  .box-logout p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .choices {
+    position: static;
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    margin: 8px 0 0;
+  }
+  .choices button {
+    flex: 1;
+    width: auto;
+    height: 48px;
+    margin: 0;
+  }
+  #yes-btn {
+    margin-right: 0;
+  }
+
+  /* ---------- TOP BAR ---------- */
+  .topbar {
+    gap: 0;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    padding: 10px 16px;
+    min-height: 68px;
+  }
+  .greetings strong {
+    position: static;
+    display: block;
+    font-size: 24px;
+    line-height: 1.1;
+  }
+  .greetings p {
+    position: static;
+    margin: 2px 0 0;
+    font-size: 11px;
+    letter-spacing: 1.2px;
+  }
+  .right-side-section {
+    gap: 10px;
+  }
+  .right-side-section input {
+    display: none; /* search is hidden on phones */
+  }
+  .notif-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .account-section-topbar {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .label-sa-account {
+    display: none; /* name + role hidden, avatar only */
+  }
+  .circle-sa-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+  .account-section-topbar svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* ---------- HOME ---------- */
+  .mainbox {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+  }
+  .boxes {
+    position: relative;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 14px;
+    box-sizing: border-box;
+    border-radius: 16px;
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-areas:
-      "tag   icon"
-      "value icon";
-    align-items: start;
-    gap: 8px 12px;
+      "desc icon"
+      "value value"
+      "sub sub";
+    align-items: center;
+    row-gap: 8px;
   }
-
-  .tag {
-    grid-area: tag;
-    position: static;
+  .box-description {
+    grid-area: desc;
     margin: 0;
-    font-size: 16px;
+    font-size: 13px;
+    font-weight: 600;
   }
-
-  .value {
-    grid-area: value;
-    align-self: end;
-    position: static;
-    margin: 0;
-    font-size: 44px;
-    line-height: 1;
-  }
-
-  .lucid-circle,
-  .lucid-circle-pending,
-  .lucid-circle-inactive {
+  .icon-border,
+  .icon-border-overdue,
+  .icon-border-warning {
     grid-area: icon;
     position: static;
-    width: 56px;
-    height: 56px;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    border-radius: 10px;
+  }
+  .manager-icon,
+  .manager-icon-clock,
+  .manager-icon-warning {
+    position: static;
+    width: 18px;
+    height: 18px;
+  }
+  .task-value {
+    grid-area: value;
+    margin: 0;
+    font-size: 34px;
+    line-height: 1;
+  }
+  .value-descreption {
+    grid-area: sub;
+    margin: 0;
+    font-size: 12px;
+  }
+
+  .largbox-saubos {
+    height: auto;
+    width: auto;
+    margin: 16px 0 0;
+    padding-bottom: 16px;
+    border-radius: 16px;
+  }
+  .upcoming-header {
+    padding: 16px;
+  }
+  .upcoming-header h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+  .upcoming-header p {
+    margin: 2px 0 0;
+    font-size: 13px;
+  }
+  .upcoming-header svg {
+    margin: 0;
+    flex-shrink: 0;
+  }
+  .upcoming-task-list {
+    margin: 0;
+  }
+  .upcoming-task {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+  .upcoming-view-all {
+    margin: 14px 16px 0;
+    padding: 12px;
+    border-radius: 12px;
+    background: #ddefe6;
+  }
+
+  /* ---------- MY TEAM ---------- */
+  #teamsiya {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .box-join-team,
+  .box-team {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
     border-radius: 16px;
   }
 
-  .lucid-icon,
-  .lucid-icon-pending,
-  .lucid-icon-inactive {
-    width: 28px;
-    height: 28px;
-  }
-
-  /* Panels */
-  .dashboard-panels {
+  .header-join-team {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: 20px;
-    align-items: stretch;
+    grid-template-columns: 48px 1fr;
+    column-gap: 14px;
+    align-items: center;
+  }
+  .border-sa-econ {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    border-radius: 14px;
+  }
+  .border-sa-econ svg {
+    width: 24px;
+    height: 24px;
+  }
+  .header-join-team h1 {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    font-size: 20px;
+  }
+  .header-join-team p {
+    grid-column: 2;
+    grid-row: 2;
+    width: auto;
+    margin: 2px 0 0;
+    font-size: 13px;
   }
 
-  .bigBox,
-  .smolbox {
-    position: static;
-    width: auto;
-    height: auto;
+  .lower-part {
+    margin: 18px 0 0;
+  }
+  .ambotlang {
+    margin: 0;
+  }
+  .ambotlang label {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .lower-part input {
+    width: 100%;
+    height: 48px;
     box-sizing: border-box;
-    padding: 24px 0 32px;
+    font-size: 16px; /* 16px stops iPhone zoom-on-focus */
   }
-
-  .smol-box-description {
-    width: auto;
-    max-width: 84%;
+  .lower-part p {
+    margin: 8px 0;
+    font-size: 13px;
+  }
+  .lower-part button {
+    width: 100%;
+    height: 48px;
     font-size: 16px;
   }
 
-  .bigBox-description {
-    font-size: 16px;
+  .instructions {
+    width: 100%;
+    margin: 16px 0 0;
+    padding-top: 14px;
   }
-
-  /* Quick action tile */
-  .link-sa-scatter {
-    position: relative;
-    left: 8%;
-    width: 84%;
-    height: auto;
-    box-sizing: border-box;
-    padding: 16px;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-areas:
-      "icon title"
-      "icon sub";
-    column-gap: 16px;
+  .instructions h2 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .instructions p,
+  #t1,
+  #t2,
+  #t3 {
+    display: flex;
     align-items: center;
+    gap: 12px;
+    margin: 8px 0 0;
+    font-size: 14px;
+  }
+  .instructions span {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    line-height: 26px;
+    font-size: 13px;
+    font-weight: 700;
   }
 
-  .background {
-    grid-area: icon;
-    position: static;
-    width: 56px;
-    height: 56px;
-    align-items: center;
+  .header-current-team {
+    width: 100%;
+    padding-bottom: 16px;
   }
-
-  #basta-icon {
-    position: static;
-  }
-
-  #deactive {
-    grid-area: title;
-    position: static;
-    font-size: 18px;
-  }
-
   #current {
-    grid-area: sub;
-    position: static;
+    display: inline-flex;
+    width: auto;
+    height: 32px;
+    margin: 0;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+  .header-current-team h1 {
+    margin: 12px 0 4px;
+    font-size: 26px;
+  }
+  .icon-area {
+    margin: 0;
+    gap: 8px;
+    align-items: center;
+  }
+  .icon-area svg,
+  .icon-area span,
+  .icon-area p {
     margin: 0;
     font-size: 14px;
   }
-}
-
-/* ---------- ≤1024px: tablet ---------- */
-@media (max-width: 1024px) {
-  .dashboard-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .icon-area svg {
+    width: 16px;
+    height: 16px;
+  }
+  #leave-team-btn {
+    width: 100%;
+    min-height: 46px;
+  }
+  .team-members-section {
+    margin-top: 16px;
+  }
+  .member-row {
+    height: auto;
   }
 
-  .dashboard-panels {
-    grid-template-columns: 1fr;
+  /* ---------- MY TASKS (table -> cards) ---------- */
+  #myTask-main {
+    display: block;
+  }
+  .box-mytask {
+    width: auto;
+    height: auto;
+    padding: 18px;
+    border-radius: 16px;
+    overflow: visible;
+  }
+  .mytask-header {
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+  .mytask-header h2 {
+    font-size: 18px;
+  }
+  #task-count {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .mytask-table-wrapper {
+    max-height: none;
+    overflow: visible;
+  }
+  .mytask-table-container {
+    overflow: visible;
   }
 
-  #overview,
-  .quick {
-    font-size: 26px;
+  .mytask-table,
+  .mytask-table tbody {
+    display: block;
+    white-space: normal;
   }
-}
-
-/* ---------- ≤768px: large phone ---------- */
-@media (max-width: 768px) {
-  .value {
-    font-size: 38px;
+  .mytask-table thead {
+    display: none;
   }
 
-  .lucid-circle,
-  .lucid-circle-pending,
-  .lucid-circle-inactive {
+  .mytask-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "task status"
+      "by   pri"
+      "due  due";
+    gap: 6px 10px;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 14px;
+    border: 1px solid #e1e9e4;
+    border-radius: 14px;
+    background: #f8faf9;
+  }
+  .mytask-table td {
+    padding: 0;
+    border: none;
+    font-size: 12px;
+    color: #526e63;
+  }
+  .mytask-table td:nth-child(1) {
+    grid-area: task;
+    font-size: 15px;
+    font-weight: 700;
+    color: #183e36;
+    overflow-wrap: anywhere;
+  }
+  .mytask-table td:nth-child(2) {
+    grid-area: by;
+  }
+  .mytask-table td:nth-child(3) {
+    grid-area: due;
+  }
+  .mytask-table td:nth-child(4) {
+    grid-area: pri;
+    justify-self: end;
+  }
+  .mytask-table td:nth-child(5) {
+    grid-area: status;
+    justify-self: end;
+  }
+  .mytask-table td:nth-child(2)::before {
+    content: "By ";
+  }
+  .mytask-table td:nth-child(3)::before {
+    content: "Due ";
+  }
+
+  /* task details: bottom sheet */
+  .task-modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .task-modal {
+    max-width: none;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 20px 20px 0 0;
+  }
+  #modal-status {
+    max-width: none;
+  }
+  .task-input-area {
+    margin-left: 0;
+    align-items: stretch;
+  }
+  .submission-actions button {
+    flex: 1;
+  }
+
+  /* ---------- SETTINGS ---------- */
+  #settings-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    gap: 16px;
+    padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    align-items: start;
+  }
+  .large-box,
+  .personal-details-box,
+  .preference-box {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+    border: 1px solid #e1e9e4;
+    border-radius: 16px;
+    overflow: visible;
+  }
+  .right-boxes {
+    margin: 0;
+    gap: 16px;
+  }
+
+  .header-largebox,
+  .header-preference,
+  .header-sec {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    column-gap: 14px;
+    align-items: center;
+    margin: 0;
+  }
+  .icon-profile-border,
+  .border-sec,
+  .border-preference {
+    grid-column: 1;
+    grid-row: 1 / span 2;
     width: 48px;
     height: 48px;
+    margin: 0;
+  }
+  .icon-profile-border svg,
+  .border-sec svg,
+  .border-preference svg {
+    width: 24px;
+    height: 24px;
+  }
+  .large-box h1,
+  .personal-details-box h1,
+  .preference-box h1 {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    font-size: 20px;
+  }
+  .header-largebox p,
+  .header-preference p,
+  .header-sec p {
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: #4f6b5f;
   }
 
-  .breakdown-header {
-    font-size: 11px;
+  .profile-information {
+    margin: 16px 0 0;
+    gap: 12px;
   }
-}
-
-/* ---------- ≤480px: small phone ---------- */
-@media (max-width: 480px) {
-  .dashboard-cards {
-    grid-template-columns: 1fr;
-    gap: 14px;
+  .profile-field {
+    padding: 14px;
   }
 
-  .box,
-  #box1,
-  #box2,
-  #box3,
-  #box4 {
-    min-height: 120px;
-    padding: 18px;
+  .theme-choices {
+    margin-top: 16px;
+  }
+  .theme-choices button {
+    flex: 1;
+    min-height: 46px;
+  }
+  #light-btn {
+    margin-bottom: 0;
   }
 
-  #overview,
-  .quick {
-    font-size: 22px;
+  .password-form {
+    width: 100%;
+    margin: 16px 0 0;
+    padding: 0;
   }
-
-  .bigBox-description,
-  .smol-box-description {
-    font-size: 14px;
+  .password-field {
+    width: 100%;
+    margin: 0;
   }
-
-  #deactive {
+  .password-field input {
+    width: 100%;
+    min-height: 48px;
     font-size: 16px;
+  }
+  #change-password-btn {
+    width: 100%;
+    margin: 0;
+    min-height: 48px;
   }
 }

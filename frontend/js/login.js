@@ -22,8 +22,10 @@ console.log("dong rene");
 const signup = document.getElementById("clickSignUP");
 const signin = document.getElementById("clickSignIn");
 const signupBorder = document.querySelector(".signup-border");
+
 const legitSignUp = document.getElementById("legitNaSignUp");
 const legitSignIn = document.getElementById("signin");
+
 const fillup = document.getElementById("fillup");
 const dontacc = document.getElementById("description");
 const readytomanage = document.getElementById("readytomanage");
@@ -31,7 +33,10 @@ const readytomanage = document.getElementById("readytomanage");
 const rightside = document.querySelector(".rightside");
 const leftside = document.querySelector(".leftside");
 
+// ============================================
 // SIGN UP
+// ============================================
+
 signup.addEventListener("click", function () {
   signupBorder.classList.remove("reverse-animate");
   void signupBorder.offsetWidth;
@@ -51,7 +56,10 @@ signup.addEventListener("click", function () {
   leftside.style.visibility = "hidden";
 });
 
+// ============================================
 // SIGN IN
+// ============================================
+
 signin.addEventListener("click", function () {
   signupBorder.classList.remove("animate");
   void signupBorder.offsetWidth;
@@ -80,18 +88,15 @@ signin.addEventListener("click", function () {
 
 const employeeId = document.getElementById("idNumber");
 const loginPassword = document.getElementById("password");
-const loginMessage = document.getElementById("loginMessage");
 const loginButton = document.getElementById("signin");
 
 // ============================================
 // LOGIN ERROR DIALOGS
 // ============================================
 
-// Incorrect credentials dialog
 const loginErrorDialog = document.getElementById("loginErrorDialog");
 const tryAgainBtn = document.getElementById("tryAgainBtn");
 
-// Empty fields dialog
 const emptyFieldsDialog = document.getElementById("emptyFieldsDialog");
 const emptyFieldsBtn = document.getElementById("emptyFieldsBtn");
 
@@ -138,12 +143,10 @@ loginButton.addEventListener("click", async function () {
 
   // Check empty fields
   if (!idNumber || !passwordValue) {
-    loginMessage.textContent = "";
     showEmptyFieldsError();
     return;
   }
 
-  loginMessage.textContent = "Checking your credentials...";
   loginButton.disabled = true;
 
   try {
@@ -160,38 +163,43 @@ loginButton.addEventListener("click", async function () {
 
     const data = await response.json();
 
-    // Handle unsuccessful login
+    // ============================================
+    // HANDLE UNSUCCESSFUL LOGIN
+    // ============================================
+
     if (!response.ok) {
       if (response.status === 401) {
-        loginMessage.textContent = "";
         showLoginError();
       } else {
-        loginMessage.textContent =
-          data.message || "Login failed. Please try again.";
+        console.error("Login failed:", data.message || "Unknown server error");
       }
 
       return;
     }
 
-    // Successful login
-    loginMessage.textContent = `Welcome, ${data.user.first_name}!`;
+    // ============================================
+    // SUCCESSFUL LOGIN - ROLE REDIRECTION
+    // ============================================
 
     const role = data.user.role;
 
+    let dashboardURL = "";
+
     if (role === "admin") {
-      window.location.href = "/layout/adminEnd/dashboared.html";
+      dashboardURL = "/layout/adminEnd/dashboared.html";
     } else if (role === "manager") {
-      window.location.href = "/layout/managerEnd/manager.html";
+      dashboardURL = "/layout/managerEnd/manager.html";
     } else if (role === "employee") {
-      window.location.href = "/layout/employeeEnd/employedash.html";
+      dashboardURL = "/layout/employeeEnd/employedash.html";
     } else {
-      loginMessage.textContent = "Your account has an unrecognized role.";
+      console.error("Unrecognized account role:", role);
+      return;
     }
+
+    // Replace login history instead of adding a new entry
+    window.location.replace(dashboardURL);
   } catch (error) {
     console.error("Login request failed:", error);
-
-    loginMessage.textContent =
-      "Unable to connect to the server. Please try again.";
   } finally {
     loginButton.disabled = false;
   }

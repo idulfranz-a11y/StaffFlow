@@ -27,7 +27,7 @@ const generateUniqueCode = (callback) => {
 };
 
 // ============================================
-// Get all teams belonging to the logged-in manager
+// Get all active teams belonging to manager
 // ============================================
 
 const getTeams = (req, res) => {
@@ -52,6 +52,7 @@ const getTeams = (req, res) => {
       t.created_at
     FROM teams t
     WHERE t.manager_id = ?
+      AND t.is_archived = 0
     ORDER BY t.created_at DESC
   `;
 
@@ -71,7 +72,7 @@ const getTeams = (req, res) => {
 };
 
 // ============================================
-// Get members of a selected team (Manager)
+// Get members of a selected active team
 // ============================================
 
 const getTeamMembers = (req, res) => {
@@ -95,6 +96,7 @@ const getTeamMembers = (req, res) => {
     JOIN teams t ON tm.team_id = t.id
     WHERE tm.team_id = ?
       AND t.manager_id = ?
+      AND t.is_archived = 0
     ORDER BY u.first_name ASC
   `;
 
@@ -201,7 +203,7 @@ const createTeam = (req, res) => {
 };
 
 // ============================================
-// Employee joins a team
+// Employee joins an active team
 // ============================================
 
 const joinTeam = (req, res) => {
@@ -226,6 +228,7 @@ const joinTeam = (req, res) => {
     SELECT id, team_name
     FROM teams
     WHERE access_code = ?
+      AND is_archived = 0
     LIMIT 1
   `;
 
@@ -247,9 +250,11 @@ const joinTeam = (req, res) => {
     const team = results[0];
 
     const checkMembership = `
-      SELECT team_id
-      FROM team_members
-      WHERE user_id = ?
+      SELECT tm.team_id
+      FROM team_members tm
+      INNER JOIN teams t ON tm.team_id = t.id
+      WHERE tm.user_id = ?
+        AND t.is_archived = 0
       LIMIT 1
     `;
 
@@ -323,6 +328,7 @@ const getMyTeam = (req, res) => {
     JOIN team_members all_members ON all_members.team_id = t.id
     JOIN users member ON all_members.user_id = member.id
     WHERE tm.user_id = ?
+      AND t.is_archived = 0
     ORDER BY member.first_name ASC
   `;
 
@@ -363,8 +369,11 @@ const getMyTeam = (req, res) => {
 // Get Team Details (Manager)
 // ============================================
 
+// ============================================
+// Get Team Details (Manager)
+// ============================================
+
 const getTeamDetails = (req, res) => {
-  // 1. Verify manager session
   if (!req.session.user || req.session.user.role !== "manager") {
     return res.status(403).json({
       message: "Only managers can view team details.",
@@ -380,20 +389,29 @@ const getTeamDetails = (req, res) => {
     });
   }
 
-  // 2. Verify that this team belongs to the manager
-  const checkTeam = `
-    SELECT id
-    FROM teams
-    WHERE id = ? AND manager_id = ?
+  // Get team information and manager information
+  const getTeam = `
+    SELECT
+      t.id,
+      t.team_name,
+      t.access_code,
+      u.id AS manager_id,
+      u.first_name AS manager_first_name,
+      u.last_name AS manager_last_name
+    FROM teams t
+    JOIN users u ON t.manager_id = u.id
+    WHERE t.id = ?
+      AND t.manager_id = ?
+      AND t.is_archived = 0
     LIMIT 1
   `;
 
-  db.query(checkTeam, [teamID, managerID], (error, teams) => {
+  db.query(getTeam, [teamID, managerID], (error, teams) => {
     if (error) {
-      console.error("Team verification failed:", error.message);
+      console.error("Team retrieval failed:", error.message);
 
       return res.status(500).json({
-        message: "Unable to verify team.",
+        message: "Unable to retrieve team information.",
       });
     }
 
@@ -403,7 +421,9 @@ const getTeamDetails = (req, res) => {
       });
     }
 
-    // 3. Retrieve employees belonging to this team
+    const team = teams[0];
+
+    // Get employees belonging to this team
     const getEmployees = `
       SELECT
         u.id,
@@ -424,7 +444,7 @@ const getTeamDetails = (req, res) => {
         });
       }
 
-      // 4. Retrieve tasks and their assigned employees
+      // Keep existing task retrieval
       const getTasks = `
         SELECT
           t.id,
@@ -453,7 +473,6 @@ const getTeamDetails = (req, res) => {
           });
         }
 
-        // 5. Group assigned employees under their tasks
         const taskMap = new Map();
 
         results.forEach((row) => {
@@ -476,19 +495,181 @@ const getTeamDetails = (req, res) => {
           }
         });
 
-        // 6. Send team details to the frontend
         return res.status(200).json({
           message: "Team details retrieved successfully.",
+
+          team: {
+            id: team.id,
+            name: team.team_name,
+            access_code: team.access_code,
+          },
+
+          manager: {
+            id: team.manager_id,
+            name: `${team.manager_first_name} ${team.manager_last_name}`,
+          },
+
           employees: employees.map((employee) => ({
             id: employee.id,
             name: `${employee.first_name} ${employee.last_name}`,
           })),
+
           tasks: Array.from(taskMap.values()),
         });
       });
     });
   });
 };
+
+// ============================================
+// Archive a team (Manager)
+// ============================================
+
+const archiveTeam = (req, res) => {
+  if (!req.session.user || req.session.user.role !== "manager") {
+    return res.status(403).json({
+      message: "Only managers can archive teams.",
+    });
+  }
+
+  const manager_id = req.session.user.id;
+  const team_id = Number(req.params.teamId);
+
+  if (!Number.isSafeInteger(team_id) || team_id <= 0) {
+    return res.status(400).json({
+      message: "Invalid team ID.",
+    });
+  }
+
+  const sql = `
+    UPDATE teams
+    SET is_archived = 1
+    WHERE id = ?
+      AND manager_id = ?
+      AND is_archived = 0
+  `;
+
+  db.query(sql, [team_id, manager_id], (error, result) => {
+    if (error) {
+      console.error("Archiving team failed:", error.message);
+
+      return res.status(500).json({
+        message: "Unable to archive team.",
+      });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        message: "Team not found or already archived.",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Team archived successfully. All records have been preserved.",
+    });
+  });
+};
+// ============================================
+// Remove Employee From Team (Manager)
+// ============================================
+
+const removeTeamMember = (req, res) => {
+  if (!req.session.user || req.session.user.role !== "manager") {
+    return res.status(403).json({
+      message: "Only managers can remove team members.",
+    });
+  }
+
+  const manager_id = req.session.user.id;
+  const team_id = Number(req.params.teamId);
+  const employee_id = Number(req.params.employeeId);
+
+  if (
+    !Number.isSafeInteger(team_id) ||
+    team_id <= 0 ||
+    !Number.isSafeInteger(employee_id) ||
+    employee_id <= 0
+  ) {
+    return res.status(400).json({
+      message: "Invalid team or employee ID.",
+    });
+  }
+
+  const sql = `
+    DELETE tm
+    FROM team_members tm
+    INNER JOIN teams t ON tm.team_id = t.id
+    INNER JOIN users u ON tm.user_id = u.id
+    WHERE tm.team_id = ?
+      AND tm.user_id = ?
+      AND t.manager_id = ?
+      AND t.is_archived = 0
+      AND u.role = 'employee'
+  `;
+
+  db.query(sql, [team_id, employee_id, manager_id], (error, result) => {
+    if (error) {
+      console.error("Removing team member failed:", error.message);
+
+      return res.status(500).json({
+        message: "Unable to remove employee from team.",
+      });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        message: "Employee not found in your team.",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Employee removed from team successfully.",
+    });
+  });
+};
+
+// ============================================
+// Employee Leaves Current Team
+// ============================================
+
+const leaveTeam = (req, res) => {
+  if (!req.session.user || req.session.user.role !== "employee") {
+    return res.status(403).json({
+      message: "Only authenticated employees can leave a team.",
+    });
+  }
+
+  const user_id = req.session.user.id;
+
+  const sql = `
+    DELETE tm
+    FROM team_members tm
+    INNER JOIN teams t ON tm.team_id = t.id
+    WHERE tm.user_id = ?
+      AND t.is_archived = 0
+  `;
+
+  db.query(sql, [user_id], (error, result) => {
+    if (error) {
+      console.error("Leaving team failed:", error.message);
+
+      return res.status(500).json({
+        message: "Unable to leave team.",
+      });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        message: "You are not currently part of a team.",
+      });
+    }
+
+    return res.status(200).json({
+      message: "You have successfully left your team.",
+    });
+  });
+};
+
 // ============================================
 // Export Controller Functions
 // ============================================
@@ -500,4 +681,7 @@ module.exports = {
   createTeam,
   joinTeam,
   getMyTeam,
+  archiveTeam,
+  removeTeamMember,
+  leaveTeam,
 };
